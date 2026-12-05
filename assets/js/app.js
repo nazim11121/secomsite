@@ -2,59 +2,98 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const money = n => '$' + n.toFixed(0);
   const SIZES = { kids: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'], men: ['S', 'M', 'L', 'XL', 'XXL'], women: ['XS', 'S', 'M', 'L', 'XL'] };
-  const TYPE = { saree: 'Saree', threepiece: 'Three-piece', dress: 'Dress', tshirt: 'T-shirt', shirt: 'Shirt', panjabi: 'Panjabi', suit: 'Suit', frock: 'Frock' };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const st = { products: [], gender: 'all', q: '', sort: '', cart: JSON.parse(localStorage.getItem('cart') || '[]'), cur: null, list: [], idx: 0, size: null, face: sessionStorage.getItem('face') || null, person: sessionStorage.getItem('person') || null, result: null, busy: false };
+  const st = { products: [], gender: 'all', q: '', sort: '', cart: JSON.parse(localStorage.getItem('cart') || '[]'), cur: null, list: [], idx: 0, size: null, face: sessionStorage.getItem('face') || null, result: null, busy: false, lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', tried: false };
 
-  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+  // ---------- language ----------
+  const t = (k, v) => { let s = (I18N[st.lang][k] ?? I18N.en[k] ?? k); if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
+  const TYPEKEY = ty => 'type.' + ty, gname = g => t('g.' + g), tname = ty => t(TYPEKEY(ty));
+  const pname = p => (st.lang === 'bn' && BN_NAMES[p.name]) || p.name;
+  const tag = x => t('tag.' + x);
+  function applyLang() {
+    document.documentElement.lang = st.lang; document.title = t('title');
+    $$('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+    $$('[data-i18n-html]').forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
+    $$('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+    $$('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
+    $$('#langBtn [data-l]').forEach(e => e.classList.toggle('on', e.dataset.l === st.lang));
+    if ($('#tryBtn')) $('#tryBtn').textContent = t(st.tried ? 'again' : 'try');
+    if (st.products.length) { renderHome(); renderGrid(); renderCart(); if (!$('#studio').hidden && st.cur) fillStudioText(); }
+  }
+  $('#langBtn').onclick = () => { st.lang = st.lang === 'en' ? 'bn' : 'en'; localStorage.setItem('lang', st.lang); applyLang(); };
+
+  // ---------- theme ----------
+  $('#themeBtn').onclick = () => { const x = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = x; localStorage.setItem('theme', x); };
+  $('#burger').onclick = () => $('#navlinks').classList.toggle('open');
+
+  // floating back-to-top button
+  const toTop = $('#toTop'); const onScroll = () => toTop.classList.toggle('show', scrollY > 500);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+  const toast = m => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
   const open = el => { el.hidden = false; document.body.classList.add('lock'); };
   const close = el => { el.hidden = true; if (!$$('.modal:not([hidden]), .drawer:not([hidden])').length) document.body.classList.remove('lock'); };
   // product photo, or a neutral placeholder (never fake art) until a real photo exists
   const pic = (p, cls = '') => p.img
-    ? '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">'
-    : '<div class="ph ' + cls + '"><span>' + esc(TYPE[p.type] || p.type) + '</span><small>Photo coming soon</small></div>';
-
-  // ---------- theme / nav ----------
-  document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  $('#themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('theme', t); };
-  $('#burger').onclick = () => $('#navlinks').classList.toggle('open');
+    ? '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(pname(p)) + '" loading="lazy">'
+    : '<div class="ph ' + cls + '"><span>' + esc(tname(p.type)) + '</span><small>' + esc(t('ph.soon')) + '</small></div>';
+  // map the server's English error messages to the current language
+  function errMsg(m) {
+    m = String(m || '');
+    if (/no clear face/i.test(m)) return t('err.noface');
+    if (/quota/i.test(m)) return t('err.quota');
+    if (/limit reached/i.test(m)) return t('err.limit');
+    if (/unavailable|refused|timed out|unexpected|failed to fetch|networkerror|could not fetch/i.test(m)) return t('err.unavail');
+    return m || t('err.generic');
+  }
 
   // ---------- catalog ----------
   const firstOf = g => st.products.find(p => p.gender === g && p.img) || st.products.find(p => p.gender === g);
   function renderHome() {
-    $('#heroTiles').innerHTML = ['women', 'men', 'kids'].map(g => { const p = firstOf(g); return '<a class="tile" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + g + '</span></a>'; }).join('');
-    $('#cats').innerHTML = ['women', 'men', 'kids'].map(g => { const p = st.products.filter(x => x.gender === g)[1] || firstOf(g); return '<a class="cat" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + g + '</span></a>'; }).join('');
-    $$('a[data-g]').forEach(a => a.onclick = () => { setGender(a.dataset.g); $('#navlinks').classList.remove('open'); });
+    $('#heroTiles').innerHTML = ['women', 'men', 'kids'].map(g => { const p = firstOf(g); return '<a class="tile" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + gname(g) + '</span></a>'; }).join('');
+    $('#cats').innerHTML = ['women', 'men', 'kids'].map(g => { const p = st.products.filter(x => x.gender === g)[1] || firstOf(g); return '<a class="cat" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + gname(g) + '</span></a>'; }).join('');
+    $$('#heroTiles a[data-g], #cats a[data-g]').forEach(a => a.onclick = () => setGender(a.dataset.g));
   }
   function renderGrid() {
-    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) && (p.name + ' ' + (TYPE[p.type] || '')).toLowerCase().includes(st.q));
+    const q = st.q;
+    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) &&
+      (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
     if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : b.price - a.price);
     const g = $('#grid'); g.innerHTML = '';
-    if (!l.length) g.innerHTML = '<p class="empty">No products match.</p>';
+    if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
     l.forEach(p => {
       const a = document.createElement('article'); a.className = 'card';
-      a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(p.tag) + '</i>' : '') + '</div>' +
-        '<div class="meta"><div><h3>' + esc(p.name) + '</h3><span class="g">' + p.gender + ' · ' + esc(TYPE[p.type] || p.type) + '</span></div><b>' + money(p.price) + '</b></div>';
+      a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '</div>' +
+        '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>';
       a.onclick = () => openStudio(p); g.append(a);
     });
   }
-  function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); }
+  function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
   $$('#pills button').forEach(b => b.onclick = () => setGender(b.dataset.g));
+  $$('#navlinks a[data-g]').forEach(a => a.addEventListener('click', () => setGender(a.dataset.g)));
   $('#search').oninput = e => { st.q = e.target.value.toLowerCase(); renderGrid(); };
   $('#sort').onchange = e => { st.sort = e.target.value; renderGrid(); };
 
   // ---------- product view + try-on ----------
   function openStudio(p) { st.list = st.products.filter(x => x.gender === p.gender); open($('#studio')); selectIdx(st.list.findIndex(x => x.id === p.id)); }
   function showProduct() {
-    st.result = null; $('#photoFrame').innerHTML = pic(st.cur, 'big');
+    st.result = null; st.tried = false; $('#photoFrame').innerHTML = pic(st.cur, 'big');
     ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = true);
-    $('#tryBtn').hidden = !st.cur.img; $('#tryBtn').textContent = '✨ Try on with my face'; $('#fallbackBtn').hidden = true;
+    $('#tryBtn').hidden = !st.cur.img || !st.cur.head;
+    $('#tryErr').textContent = st.cur.img && !st.cur.head ? t('err.nohead') : '';
+    $('#tryBtn').textContent = t('try'); $('#fallbackBtn').hidden = true;
+  }
+  function fillStudioText() {
+    $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
+    $('#spGender').textContent = gname(st.cur.gender);
+    const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
+    if (!st.result && st.cur.img && !st.cur.head) $('#tryErr').textContent = t('err.nohead');
   }
   function selectIdx(i) {
     if (st.busy) return;
-    st.idx = (i + st.list.length) % st.list.length; st.cur = st.list[st.idx]; st.size = null; $('#tryErr').textContent = '';
-    $('#spCat').textContent = st.cur.gender + ' · ' + (TYPE[st.cur.type] || st.cur.type); $('#spName').textContent = st.cur.name; $('#spPrice').textContent = money(st.cur.price);
-    $('#spGender').textContent = st.cur.gender;
+    st.idx = (i + st.list.length) % st.list.length; st.cur = st.list[st.idx]; st.size = null;
+    fillStudioText();
     $('#sizes').innerHTML = SIZES[st.cur.gender].map(s => '<button data-s="' + s + '">' + s + '</button>').join('');
     $$('#sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.s; $$('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
     $('#strip').innerHTML = '';
@@ -68,13 +107,13 @@
     if (e.key === 'ArrowLeft') selectIdx(st.idx - 1); if (e.key === 'ArrowRight') selectIdx(st.idx + 1); if (e.key === 'Escape' && !st.busy) close($('#studio'));
   });
   $('#addCart').onclick = () => {
-    if (!st.size) return toast('Pick a size first');
+    if (!st.size) return toast(t('toast.size'));
     const k = st.cur.id + '|' + st.size, ex = st.cart.find(i => i.k === k);
     if (ex) ex.qty++; else st.cart.push({ k, id: st.cur.id, size: st.size, qty: 1 });
-    saveCart(); toast('Added to cart');
+    saveCart(); toast(t('toast.added'));
   };
 
-  // Free on-device try-on: the customer's face is blended onto the head of the real model in the product photo.
+  // Quick on-device preview (fallback): the customer's face is blended onto the head of the real model in the product photo.
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   function meanRGB(ctx, x, y, w, h) {
     const d = ctx.getImageData(Math.max(0, x | 0), Math.max(0, y | 0), Math.max(1, w | 0), Math.max(1, h | 0)).data; let r = 0, g = 0, b = 0, n = d.length / 4;
@@ -101,56 +140,37 @@
     return cv.toDataURL('image/jpeg', .9);
   }
   const showResult = src => {
-    st.result = src; $('#photoFrame').innerHTML = '<img class="big" alt="Your try-on" src="' + src + '">';
+    st.result = src; st.tried = true; $('#photoFrame').innerHTML = '<img class="big" alt="" src="' + src + '">';
     ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = false);
-    $('#tryBtn').textContent = '✨ Try again';
+    $('#tryBtn').textContent = t('again');
   };
   const setBusy = b => { st.busy = b; $('#busy').hidden = !b; $('#tryBtn').disabled = b; $('#fallbackBtn').disabled = b; };
-  // Quick on-device preview: face pasted on the model photo (fallback)
   async function runLocal() {
     if (st.busy) return;
-    if (!st.cur.img || !st.cur.head) { $('#tryErr').textContent = 'Quick preview is not available for this photo (face not visible).'; return; }
+    if (!st.cur.img || !st.cur.head) { $('#tryErr').textContent = t('err.nohead'); return; }
     if (!st.face) return openCropper();
     setBusy(true); $('#tryErr').textContent = ''; $('#fallbackBtn').hidden = true;
     try { showResult(await composite(st.cur, st.face)); }
-    catch (e) { $('#tryErr').textContent = 'Could not create the preview. Please try another photo of your face.'; }
+    catch (e) { $('#tryErr').textContent = t('err.prefail'); }
     setBusy(false);
   }
-  // AI try-on (free Hugging Face IDM-VTON through tryon_hf.php): full-body photo + this product
+  // AI try-on (free, face only): the customer's face is swapped onto the model in this product's photo (tryon_swap.php)
   async function runTryOn() {
     if (st.busy) return;
-    if (!st.person) return openPhoto();
+    if (!st.face) return openCropper();
     setBusy(true); $('#tryErr').textContent = ''; $('#fallbackBtn').hidden = true;
     try {
-      const r = await fetch('tryon_hf.php', { method: 'POST', body: JSON.stringify({ id: st.cur.id, person: st.person }) });
+      const r = await fetch('tryon_swap.php', { method: 'POST', body: JSON.stringify({ id: st.cur.id, face: st.face }) });
       const j = await r.json().catch(() => ({ error: 'Unexpected response from the server.' }));
-      if (!r.ok || !j.image) throw new Error(j.error || 'Try-on failed.');
+      if (!r.ok || !j.image) throw new Error(j.error || '');
       showResult(j.image);
-    } catch (e) { $('#tryErr').textContent = e.message; $('#fallbackBtn').hidden = !st.cur.head; }
+    } catch (e) { $('#tryErr').textContent = errMsg(e.message); $('#fallbackBtn').hidden = !st.cur.head; }
     setBusy(false);
   }
   $('#tryBtn').onclick = runTryOn;
   $('#fallbackBtn').onclick = runLocal;
   $('#stBack').onclick = showProduct;
-  $('#stFace').onclick = () => openPhoto();
-
-  // ---------- full-body photo ----------
-  function openPhoto() { open($('#photoModal')); $('#photoPrev').innerHTML = st.person ? '<img src="' + st.person + '" alt="Your photo">' : '<span>No photo yet</span>'; $('#personGo').disabled = !st.person; }
-  function loadPerson(file) {
-    if (!file) return;
-    const url = URL.createObjectURL(file), i = new Image();
-    i.onload = () => {
-      const s = Math.min(1, 1024 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      st.person = c.toDataURL('image/jpeg', .88); try { sessionStorage.setItem('person', st.person); } catch (e) { }
-      openPhoto();
-    };
-    i.onerror = () => toast('Could not read that photo');
-    i.src = url;
-  }
-  $('#personFile').onchange = e => loadPerson(e.target.files[0]);
-  $('#personCam').onchange = e => loadPerson(e.target.files[0]);
-  $('#personGo').onclick = () => { close($('#photoModal')); runTryOn(); };
+  $('#stFace').onclick = () => openCropper();
   $('#stSave').onclick = () => { const a = document.createElement('a'); a.download = 'my-look.jpg'; a.href = st.result; a.click(); };
 
   // ---------- cart ----------
@@ -158,11 +178,11 @@
   function renderCart() {
     $('#cartCount').textContent = st.cart.reduce((a, i) => a + i.qty, 0);
     const box = $('#cartItems'); box.innerHTML = ''; let total = 0;
-    if (!st.cart.length) box.innerHTML = '<p class="empty">Your cart is empty.</p>';
+    if (!st.cart.length) box.innerHTML = '<p class="empty">' + esc(t('cart.empty')) + '</p>';
     st.cart.forEach(it => {
       const p = st.products.find(x => x.id === it.id); if (!p) return; total += p.price * it.qty;
       const r = document.createElement('div'); r.className = 'line';
-      r.innerHTML = '<div class="lt">' + pic(p) + '</div><div class="li"><b>' + esc(p.name) + '</b><small>Size ' + esc(it.size) + '</small>' +
+      r.innerHTML = '<div class="lt">' + pic(p) + '</div><div class="li"><b>' + esc(pname(p)) + '</b><small>' + esc(t('cart.size')) + ' ' + esc(it.size) + '</small>' +
         '<div class="qty"><button data-d="-1">−</button><span>' + it.qty + '</span><button data-d="1">+</button></div></div><b>' + money(p.price * it.qty) + '</b>';
       r.querySelectorAll('.qty button').forEach(b => b.onclick = () => { it.qty += +b.dataset.d; if (it.qty < 1) st.cart = st.cart.filter(x => x !== it); saveCart(); });
       box.append(r);
@@ -170,13 +190,13 @@
     $('#cartTotal').textContent = money(total);
   }
   $('#cartBtn').onclick = () => { open($('#cart')); renderCart(); };
-  $('#checkoutBtn').onclick = () => { if (!st.cart.length) return toast('Cart is empty'); close($('#cart')); open($('#checkout')); };
+  $('#checkoutBtn').onclick = () => { if (!st.cart.length) return toast(t('toast.empty')); close($('#cart')); open($('#checkout')); };
   $('#coForm').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); $('#coErr').textContent = '';
     try {
       const r = await fetch('api.php?action=order', { method: 'POST', body: JSON.stringify({ ...f, items: st.cart }) }); const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      st.cart = []; saveCart(); close($('#checkout')); e.target.reset(); toast('Order #' + j.order + ' placed — total ' + money(j.total));
+      st.cart = []; saveCart(); close($('#checkout')); e.target.reset(); toast(t('toast.order', { n: j.order, total: money(j.total) }));
     } catch (err) { $('#coErr').textContent = err.message; }
   };
   const closeEl = m => { if (m.id === 'studio' && st.busy) return; if (m.id === 'cropper') stopCam(); close(m); };
@@ -218,29 +238,30 @@
   function openCropper() { img = null; open($('#cropper')); cropDraw(); }
   async function startCam() {
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); const v = $('#video'); v.srcObject = stream; await v.play(); $('#camBox').hidden = false; }
-    catch (e) { toast('Camera unavailable — upload a photo instead'); }
+    catch (e) { toast(t('toast.nocam')); }
   }
-  function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#camBox').hidden = true; }
+  function stopCam() { if (stream) stream.getTracks().forEach(x => x.stop()); stream = null; $('#camBox').hidden = true; }
   $('#camBtn').onclick = startCam;
   $('#snap').onclick = () => {
     const v = $('#video'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
     const x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(v, 0, 0); stopCam(); setImage(c.toDataURL());
   };
   $('#applyFace').onclick = () => {
-    if (!img) return toast('Choose a photo first');
+    if (!img) return toast(t('toast.photo'));
     const out = document.createElement('canvas'); out.width = 512; out.height = 640; const o = out.getContext('2d');
     const k = 512 / BOX.w, w = img.width * sc_, h = img.height * sc_;
     o.fillStyle = '#fff'; o.fillRect(0, 0, 512, 640);
     o.drawImage(img, (ox - w / 2 + 150 - BOX.x) * k, (oy - h / 2 + 180 - BOX.y) * k, w * k, h * k);
     st.face = out.toDataURL('image/jpeg', .88); try { sessionStorage.setItem('face', st.face); } catch (e) { }
     stopCam(); close($('#cropper'));
-    if (!$('#studio').hidden) runLocal();
+    if (!$('#studio').hidden) runTryOn();
   };
 
   // ---------- boot ----------
+  applyLang();
   (async () => {
     try { st.products = await (await fetch('api.php?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
-    catch (e) { $('#grid').innerHTML = '<p class="empty">Could not load products. Make sure WAMP (Apache + MySQL) is running.</p>'; return; }
+    catch (e) { $('#grid').innerHTML = '<p class="empty">' + esc(t('empty.load')) + '</p>'; return; }
     renderHome(); renderGrid(); renderCart();
   })();
 })();

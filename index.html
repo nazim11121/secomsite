@@ -6,32 +6,42 @@
 <title>VESTIA — Fashion for men, women &amp; kids</title>
 <meta name="description" content="Shop sarees, three-piece, shirts, tees, panjabi and kids wear. Try any outfit on with your own face.">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // apply saved theme / language before first paint (no flash)
+  (function () {
+    var d = document.documentElement, t = localStorage.getItem('theme');
+    d.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    var l = localStorage.getItem('lang') || ((navigator.language || '').toLowerCase().indexOf('bn') === 0 ? 'bn' : 'en');
+    d.lang = l;
+  })();
+</script>
 </head>
 <body>
 <header class="nav">
   <a class="logo" href="#top">VEST<span>IA</span></a>
   <nav class="links" id="navlinks">
-    <a href="#shop" data-g="women">Women</a>
-    <a href="#shop" data-g="men">Men</a>
-    <a href="#shop" data-g="kids">Kids</a>
-    <a href="#how">Virtual try-on</a>
+    <a href="#shop" data-g="women" data-i18n="nav.women">Women</a>
+    <a href="#shop" data-g="men" data-i18n="nav.men">Men</a>
+    <a href="#shop" data-g="kids" data-i18n="nav.kids">Kids</a>
+    <a href="#how" data-i18n="nav.tryon">Virtual try-on</a>
   </nav>
   <div class="actions">
-    <button class="icon" id="themeBtn" aria-label="Toggle theme">◐</button>
-    <button class="icon cart-btn" id="cartBtn" aria-label="Cart">🛍<b id="cartCount">0</b></button>
-    <button class="icon burger" id="burger" aria-label="Menu">☰</button>
+    <button class="lang" id="langBtn" data-i18n-aria="lang" aria-label="Switch language"><span data-l="en">EN</span><span data-l="bn">বাং</span></button>
+    <button class="icon theme" id="themeBtn" data-i18n-aria="theme" aria-label="Switch light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+    <button class="icon cart-btn" id="cartBtn" data-i18n-aria="cart" aria-label="Cart">🛍<b id="cartCount">0</b></button>
+    <button class="icon burger" id="burger" data-i18n-aria="menu" aria-label="Menu">☰</button>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">New season · Men · Women · Kids</p>
-      <h1>Dress the whole family. <em>See it on you</em> first.</h1>
-      <p class="lead">Sarees, three-piece, shirts, tees, panjabi and kids wear. Found something you like? Add your face on that product and preview it on you.</p>
+      <p class="eyebrow" data-i18n="hero.eyebrow">New season · Men · Women · Kids</p>
+      <h1 data-i18n-html="hero.h1">Dress the whole family. <em>See it on you</em> first.</h1>
+      <p class="lead" data-i18n="hero.lead">Sarees, three-piece, shirts, tees, panjabi and kids wear. Found something you like? Add your face on that product and preview it on you.</p>
       <div class="cta">
-        <a class="btn primary" href="#shop">Shop now</a>
-        <a class="btn ghost" href="#how">How try-on works</a>
+        <a class="btn primary" href="#shop" data-i18n="hero.shop">Shop now</a>
+        <a class="btn ghost" href="#how" data-i18n="hero.how">How try-on works</a>
       </div>
     </div>
     <div class="hero-tiles" id="heroTiles"></div>
@@ -41,30 +51,30 @@
 
   <section class="shop" id="shop">
     <div class="shop-head">
-      <h2>The collection</h2>
+      <h2 data-i18n="shop.title">The collection</h2>
       <div class="tools">
         <div class="pills" id="pills">
-          <button data-g="all" class="on">All</button><button data-g="women">Women</button><button data-g="men">Men</button><button data-g="kids">Kids</button>
+          <button data-g="all" class="on" data-i18n="f.all">All</button><button data-g="women" data-i18n="nav.women">Women</button><button data-g="men" data-i18n="nav.men">Men</button><button data-g="kids" data-i18n="nav.kids">Kids</button>
         </div>
-        <input id="search" type="search" placeholder="Search saree, shirt, tee…">
-        <select id="sort"><option value="">Featured</option><option value="lo">Price: low → high</option><option value="hi">Price: high → low</option></select>
+        <input id="search" type="search" data-i18n-ph="search.ph" placeholder="Search saree, shirt, tee…">
+        <select id="sort"><option value="" data-i18n="sort.feat">Featured</option><option value="lo" data-i18n="sort.lo">Price: low → high</option><option value="hi" data-i18n="sort.hi">Price: high → low</option></select>
       </div>
     </div>
     <div class="grid" id="grid"></div>
   </section>
 
   <section class="how" id="how">
-    <h2>Virtual try-on, on the product you pick</h2>
+    <h2 data-i18n="how.title">Virtual try-on, on the product you pick</h2>
     <div class="steps">
-      <div><b>1</b><h3>Open a product</h3><p>Browse like any store. Open the piece you like.</p></div>
-      <div><b>2</b><h3>Add your photo</h3><p>Tap “Try on with my face” and add a full-body photo of yourself.</p></div>
-      <div><b>3</b><h3>See yourself in it</h3><p>AI dresses you in that exact garment, keeping your face and pose. Takes about 30–60 seconds.</p></div>
+      <div><b>1</b><h3 data-i18n="how.1t">Open a product</h3><p data-i18n="how.1p">Browse like any store. Open the piece you like.</p></div>
+      <div><b>2</b><h3 data-i18n="how.2t">Add your face</h3><p data-i18n="how.2p">Tap “Try on with my face” and add a clear selfie. No full-body photo needed.</p></div>
+      <div><b>3</b><h3 data-i18n="how.3t">See yourself in it</h3><p data-i18n="how.3p">AI puts your face on the model wearing that exact garment. Takes about 10 seconds.</p></div>
     </div>
-    <p class="note">The try-on is an AI preview and can differ from the real garment in fit and detail. Your photo is sent to a free AI service only to create it, and this store does not keep it.</p>
+    <p class="note" data-i18n="how.note">The try-on puts your face on the product model, so body, pose and fit are the model’s. Your selfie is sent to a free AI service only to create the preview, and this store does not keep it.</p>
   </section>
 </main>
 
-<footer><span>© 2026 VESTIA · Demo store · Checkout is a mock (no payment taken)</span><span>Product photos: see CREDITS.md</span></footer>
+<footer><span data-i18n="foot.1">© 2026 VESTIA · Demo store · Checkout is a mock (no payment taken)</span><span data-i18n="foot.2">Product photos: see CREDITS.md</span></footer>
 
 <!-- Product / try-on -->
 <div class="modal studio" id="studio" hidden>
@@ -72,43 +82,27 @@
     <button class="close" data-close>✕</button>
     <div class="studio-stage">
       <div class="photo-frame" id="photoFrame"></div>
-      <div class="busy" id="busy" hidden><div class="spin"></div><p>Creating your look…<br><small>AI try-on, about 30–60 seconds</small></p></div>
+      <div class="busy" id="busy" hidden><div class="spin"></div><p data-i18n-html="busy">Creating your look…<br><small>AI try-on, about 10 seconds</small></p></div>
       <button class="nav-arrow l" id="prevP" aria-label="Previous">‹</button>
       <button class="nav-arrow r" id="nextP" aria-label="Next">›</button>
       <div class="stage-bar">
-        <button class="btn mini" id="stBack" hidden>← Product photo</button>
-        <button class="btn mini" id="stSave" hidden>⬇ Save look</button>
-        <button class="btn mini" id="stFace" hidden>📷 Change photo</button>
+        <button class="btn mini" id="stBack" data-i18n="st.back" hidden>← Product photo</button>
+        <button class="btn mini" id="stSave" data-i18n="st.save" hidden>⬇ Save look</button>
+        <button class="btn mini" id="stFace" data-i18n="st.face" hidden>📷 Change face</button>
       </div>
     </div>
     <div class="studio-panel">
       <p class="eyebrow" id="spCat"></p>
       <h2 id="spName"></h2>
       <p class="price" id="spPrice"></p>
-      <button class="btn tryon wide" id="tryBtn">✨ Try on with my face</button>
+      <button class="btn tryon wide" id="tryBtn" data-i18n="try">✨ Try on with my face</button>
       <p class="err" id="tryErr"></p>
-      <button class="btn ghost wide" id="fallbackBtn" hidden>Quick preview with just my face instead</button>
-      <h4>Size</h4><div class="sizes" id="sizes"></div>
-      <button class="btn primary wide" id="addCart">Add to cart</button>
-      <h4>More in <span id="spGender"></span></h4>
+      <button class="btn ghost wide" id="fallbackBtn" data-i18n="fallback" hidden>Quick preview with just my face instead</button>
+      <h4 data-i18n="size">Size</h4><div class="sizes" id="sizes"></div>
+      <button class="btn primary wide" id="addCart" data-i18n="add">Add to cart</button>
+      <h4><span data-i18n="more">More in</span> <span id="spGender"></span></h4>
       <div class="strip" id="strip"></div>
     </div>
-  </div>
-</div>
-
-<!-- Full-body photo -->
-<div class="modal" id="photoModal" hidden>
-  <div class="crop-box">
-    <button class="close" data-close>✕</button>
-    <h3>Add your photo</h3>
-    <p class="hint">For a realistic try-on, use a <b>full-body</b> photo: standing, facing the camera, plain background, fitted clothes.</p>
-    <div class="photo-prev" id="photoPrev"><span>No photo yet</span></div>
-    <div class="row">
-      <label class="btn ghost">Choose photo<input type="file" id="personFile" accept="image/*" hidden></label>
-      <label class="btn ghost">Take photo<input type="file" id="personCam" accept="image/*" capture="user" hidden></label>
-    </div>
-    <button class="btn primary wide" id="personGo" disabled>Create my try-on</button>
-    <p class="note">Your photo is sent to a free AI service (Hugging Face) to create the preview and is not stored by this store. Demo uses a non-commercial model.</p>
   </div>
 </div>
 
@@ -116,26 +110,26 @@
 <div class="modal" id="cropper" hidden>
   <div class="crop-box">
     <button class="close" data-close>✕</button>
-    <h3>Add your face</h3>
-    <p class="hint">Use a clear, front-facing photo. Drag to move, slide to zoom.</p>
+    <h3 data-i18n="crop.title">Add your face</h3>
+    <p class="hint" data-i18n="crop.hint">Use a clear, front-facing photo. Drag to move, slide to zoom.</p>
     <div class="crop-wrap"><canvas id="cropCanvas" width="300" height="360"></canvas></div>
     <input type="range" id="zoom" min="0.2" max="4" step="0.01" value="1">
-    <div id="camBox" hidden><video id="video" playsinline muted></video><button class="btn primary" id="snap">Capture</button></div>
+    <div id="camBox" hidden><video id="video" playsinline muted></video><button class="btn primary" id="snap" data-i18n="crop.snap">Capture</button></div>
     <div class="row">
-      <label class="btn ghost">Choose photo<input type="file" id="file" accept="image/*" hidden></label>
-      <button class="btn ghost" id="camBtn">Use camera</button>
+      <label class="btn ghost"><span data-i18n="crop.choose">Choose photo</span><input type="file" id="file" accept="image/*" hidden></label>
+      <button class="btn ghost" id="camBtn" data-i18n="crop.cam">Use camera</button>
     </div>
-    <button class="btn primary wide" id="applyFace">Use this face &amp; try on</button>
-    <p class="note">The quick preview works only on your device. Nothing is uploaded.</p>
+    <button class="btn primary wide" id="applyFace" data-i18n="crop.apply">Use this face &amp; try on</button>
+    <p class="note" data-i18n="crop.note">Your selfie is sent to a free AI service to create the preview. This store does not keep it.</p>
   </div>
 </div>
 
 <!-- Cart -->
 <aside class="drawer" id="cart" hidden>
   <div class="drawer-box">
-    <div class="drawer-head"><h3>Your cart</h3><button class="close static" data-close>✕</button></div>
+    <div class="drawer-head"><h3 data-i18n="cart.title">Your cart</h3><button class="close static" data-close>✕</button></div>
     <div id="cartItems"></div>
-    <div class="drawer-foot"><div class="total"><span>Total</span><b id="cartTotal">$0</b></div><button class="btn primary wide" id="checkoutBtn">Checkout</button></div>
+    <div class="drawer-foot"><div class="total"><span data-i18n="cart.total">Total</span><b id="cartTotal">$0</b></div><button class="btn primary wide" id="checkoutBtn" data-i18n="cart.checkout">Checkout</button></div>
   </div>
 </aside>
 
@@ -143,17 +137,19 @@
 <div class="modal" id="checkout" hidden>
   <form class="crop-box" id="coForm">
     <button type="button" class="close" data-close>✕</button>
-    <h3>Checkout</h3>
-    <input name="name" placeholder="Full name" required>
-    <input name="email" type="email" placeholder="Email" required>
-    <textarea name="address" placeholder="Delivery address" rows="3" required></textarea>
-    <p class="hint">Demo checkout — the order is saved, no payment is taken.</p>
-    <button class="btn primary wide">Place order</button>
+    <h3 data-i18n="co.title">Checkout</h3>
+    <input name="name" data-i18n-ph="co.name" placeholder="Full name" required>
+    <input name="email" type="email" data-i18n-ph="co.email" placeholder="Email" required>
+    <textarea name="address" data-i18n-ph="co.addr" placeholder="Delivery address" rows="3" required></textarea>
+    <p class="hint" data-i18n="co.hint">Demo checkout — the order is saved, no payment is taken.</p>
+    <button class="btn primary wide" data-i18n="co.place">Place order</button>
     <p class="err" id="coErr"></p>
   </form>
 </div>
 
+<button class="to-top" id="toTop" data-i18n-aria="top" aria-label="Back to top">↑</button>
 <div class="toast" id="toast"></div>
+<script src="assets/js/i18n.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
