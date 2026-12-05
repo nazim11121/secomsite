@@ -68,6 +68,11 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="reviews" id="reviews">
+    <h2 data-i18n="rev.home">What customers say</h2>
+    <div class="rev-home" id="revHome"></div>
+  </section>
+
   <section class="how" id="how">
     <h2 data-i18n="how.title">Virtual try-on, on the product you pick</h2>
     <div class="steps">
@@ -100,14 +105,15 @@
       <p class="eyebrow" id="spCat"></p>
       <h2 id="spName"></h2>
       <p class="price" id="spPrice"></p>
+      <a class="rev-jump" id="revJump" href="#revH"></a>
       <button class="btn tryon wide" id="tryBtn" data-i18n="try">✨ Try on with my face</button>
       <p class="err" id="tryErr"></p>
       <button class="btn ghost wide" id="fallbackBtn" data-i18n="fallback" hidden>Quick preview with just my face instead</button>
       <h4 data-i18n="size">Size</h4><div class="sizes" id="sizes"></div>
       <button class="btn primary wide" id="addCart" data-i18n="add">Add to cart</button>
       <div class="share"><span data-i18n="share">Share</span>
-        <a id="shFb" target="_blank" rel="noopener" aria-label="Facebook">f</a><a id="shWa" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a><a id="shTg" target="_blank" rel="noopener" aria-label="Telegram">TG</a><button id="shCopy" data-i18n="share.copy">Copy link</button></div>
-      <h4 class="rev-h"><span data-i18n="rev.title">Customer reviews</span> <span class="rev-sum" id="revSum"></span></h4>
+        <a id="shFb" target="_blank" rel="noopener" aria-label="Facebook"></a><a id="shWa" target="_blank" rel="noopener" aria-label="WhatsApp"></a><a id="shTg" target="_blank" rel="noopener" aria-label="Telegram"></a><button id="shCopy" data-i18n="share.copy">Copy link</button></div>
+      <h4 class="rev-h" id="revH"><span data-i18n="rev.title">Customer reviews</span> <span class="rev-sum" id="revSum"></span></h4>
       <div class="rev-list" id="revList"></div>
       <form class="rev-form" id="revForm">
         <h5 data-i18n="rev.write">Write a review</h5>

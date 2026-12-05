@@ -1,6 +1,9 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const money = n => '$' + n.toFixed(0);
+  // Prices are stored in USD. Bangla mode shows BDT (৳) in Bangla digits using BDT_RATE.
+  // Rate set by the store owner: 1 USD = 128 BDT (fixed, not a live rate).
+  const BDT_RATE = 128;
+  const money = n => document.documentElement.lang === 'bn' ? '৳' + Math.round(n * BDT_RATE).toLocaleString('bn-BD') : '$' + n.toFixed(0);
   const SIZES = { kids: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'], men: ['S', 'M', 'L', 'XL', 'XXL'], women: ['XS', 'S', 'M', 'L', 'XL'] };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const st = { products: [], gender: 'all', q: '', sort: '', cart: JSON.parse(localStorage.getItem('cart') || '[]'), cur: null, list: [], idx: 0, size: null, face: sessionStorage.getItem('face') || null, result: null, busy: false, lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', tried: false };
@@ -18,7 +21,7 @@
     $$('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
     $$('#langBtn [data-l]').forEach(e => e.classList.toggle('on', e.dataset.l === st.lang));
     if ($('#tryBtn')) $('#tryBtn').textContent = t(st.tried ? 'again' : 'try');
-    if (st.products.length) { renderHome(); renderGrid(); renderCart(); if (!$('#studio').hidden && st.cur) fillStudioText(); }
+    if (st.products.length) { renderHome(); renderGrid(); renderCart(); loadHomeReviews(); if (!$('#studio').hidden && st.cur) fillStudioText(); }
   }
   $('#langBtn').onclick = () => { st.lang = st.lang === 'en' ? 'bn' : 'en'; localStorage.setItem('lang', st.lang); applyLang(); };
 
@@ -108,7 +111,7 @@
   }
   function fillStudioText() {
     $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
-    $('#spGender').textContent = gname(st.cur.gender);
+    $('#spGender').textContent = gname(st.cur.gender); setJump();
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
     if (!st.result && st.cur.img && !st.cur.head) $('#tryErr').textContent = t('err.nohead');
   }
@@ -125,12 +128,21 @@
     showProduct();
   }
   // ---------- share ----------
-  const SOCIAL = { // TODO: replace with the store's real profile URLs (empty string hides a link)
-    Facebook: ['f', 'https://www.facebook.com/'], Instagram: ['IG', 'https://www.instagram.com/'], YouTube: ['YT', 'https://www.youtube.com/'],
-    WhatsApp: ['WA', 'https://wa.me/'], TikTok: ['TT', 'https://www.tiktok.com/']
+  const IC = { // inline SVG glyphs (currentColor), no external icon fonts
+    fb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    yt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z" fill="currentColor" stroke="none"/></svg>',
+    tt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2.4 1.8 4 4 4.2v3c-1.5 0-2.9-.5-4-1.3V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3h3z"/></svg>',
+    tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.5 2.8 10.7c-.8.3-.8 1.4 0 1.7l4.6 1.5 1.8 5.6c.2.6 1 .8 1.4.3l2.6-2.5 4.7 3.5c.6.4 1.3.1 1.5-.6l3.2-15.2c.2-.8-.5-1.4-1.1-1.2z"/></svg>'
   };
-  $('#social').innerHTML = '<b data-i18n="foot.follow">' + esc(t('foot.follow')) + '</b>' + Object.entries(SOCIAL).filter(([, v]) => v[1])
-    .map(([n, v]) => '<a href="' + esc(v[1]) + '" target="_blank" rel="noopener" aria-label="' + n + '" title="' + n + '">' + v[0] + '</a>').join('');
+  const SOCIAL = [ // TODO: replace with the store's real profile URLs (empty string hides a link)
+    ['Facebook', 'fb', 'https://www.facebook.com/'], ['Instagram', 'ig', 'https://www.instagram.com/'], ['YouTube', 'yt', 'https://www.youtube.com/'],
+    ['WhatsApp', 'wa', 'https://wa.me/'], ['TikTok', 'tt', 'https://www.tiktok.com/']
+  ];
+  $('#social').innerHTML = '<b data-i18n="foot.follow">' + esc(t('foot.follow')) + '</b>' + SOCIAL.filter(x => x[2])
+    .map(([n, k, u]) => '<a class="' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + n + '" title="' + n + '">' + IC[k] + '</a>').join('');
+  [['#shFb', 'fb'], ['#shWa', 'wa'], ['#shTg', 'tg']].forEach(([s_, k]) => { $(s_).innerHTML = IC[k]; $(s_).classList.add(k); });
   function shareUrl() { return location.origin + location.pathname + '#p=' + st.cur.id; }
   function setShare() {
     const u = encodeURIComponent(shareUrl()), tx = encodeURIComponent(pname(st.cur));
@@ -141,6 +153,20 @@
   $('#shCopy').onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); toast(t('share.copied')); } catch (e) { prompt(t('share.copy'), shareUrl()); } };
 
   // ---------- reviews ----------
+  function setJump() {
+    const p = st.cur, a = $('#revJump'); if (!p) return;
+    a.innerHTML = (p.rc > 0 ? starRow(p.ra) + ' <b>' + p.ra.toFixed(1) + '</b> (' + p.rc + ') · ' : '☆ ') + esc(t('rev.jump'));
+  }
+  $('#revJump').onclick = e => { e.preventDefault(); $('#revH').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  async function loadHomeReviews() {
+    const box = $('#revHome');
+    try {
+      const j = await (await fetch('api.php?action=reviews&id=0')).json();
+      box.innerHTML = j.reviews.length ? j.reviews.map(r => '<figure class="rev-card" data-pid="' + r.pid + '">' + starRow(r.rating) + '<blockquote>' + esc(r.body) + '</blockquote><figcaption><b>' + esc(r.name) + '</b> <small>' + esc(t('rev.on')) + ' ' + esc((st.lang === 'bn' && BN_NAMES[r.pname]) || r.pname) + '</small></figcaption></figure>').join('')
+        : '<p class="muted">' + esc(t('rev.homenone')) + '</p>';
+      $$('#revHome [data-pid]').forEach(f => f.onclick = () => { const p = st.products.find(x => x.id == f.dataset.pid); if (p) openStudio(p); });
+    } catch (e) { }
+  }
   let rating = 0;
   const starRow = r => '<span class="stars" style="--r:' + r + '"></span>';
   async function loadReviews() {
@@ -148,7 +174,7 @@
     try {
       const j = await (await fetch('api.php?action=reviews&id=' + id)).json();
       if (!st.cur || st.cur.id !== id) return;
-      const p = st.products.find(x => x.id === id); if (p) { p.rc = j.count; p.ra = j.avg; }
+      const p = st.products.find(x => x.id === id); if (p) { p.rc = j.count; p.ra = j.avg; setJump(); }
       $('#revSum').innerHTML = j.count ? starRow(j.avg) + ' <b>' + j.avg.toFixed(1) + '</b> · ' + esc(j.count === 1 ? t('rev.count1') : t('rev.count', { n: j.count })) : '';
       $('#revList').innerHTML = j.count ? j.reviews.map(r => '<div class="rev">' + starRow(r.rating) + ' <b>' + esc(r.name) + '</b> <small>' + esc(String(r.created).slice(0, 10)) + '</small><p>' + esc(r.body) + '</p></div>').join('')
         : '<p class="muted">' + esc(t('rev.none')) + '</p>';
@@ -162,7 +188,7 @@
     try {
       const r = await fetch('api.php?action=review', { method: 'POST', body: JSON.stringify({ id: st.cur.id, rating, name: f.name, body: f.body }) }); const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      e.target.reset(); rating = 0; $$('#starsIn button').forEach(x => x.classList.remove('on')); toast(t('rev.thanks')); await loadReviews(); renderGrid();
+      e.target.reset(); rating = 0; $$('#starsIn button').forEach(x => x.classList.remove('on')); toast(t('rev.thanks')); await loadReviews(); renderGrid(); loadHomeReviews();
     } catch (x) { err.textContent = x.message; }
   };
 
@@ -327,7 +353,7 @@
   (async () => {
     try { st.products = await (await fetch('api.php?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
     catch (e) { $('#grid').innerHTML = '<p class="empty">' + esc(t('empty.load')) + '</p>'; return; }
-    renderHome(); renderGrid(); renderCart();
+    renderHome(); renderGrid(); renderCart(); loadHomeReviews();
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
   })();
 })();

@@ -29,6 +29,11 @@ try {
         echo json_encode($rows);
     } elseif ($action === 'reviews') {
         $id = (int)($_GET['id'] ?? 0);
+        if ($id === 0) { // latest reviews across the store (home page)
+            $list = $pdo->query('SELECT r.name,r.rating,r.body,r.created,r.product_id pid,p.name pname FROM reviews r JOIN products p ON p.id=r.product_id ORDER BY r.id DESC LIMIT 6')->fetchAll();
+            foreach ($list as &$x) { $x['rating'] = (int)$x['rating']; $x['pid'] = (int)$x['pid']; }
+            echo json_encode(['reviews' => $list]); exit;
+        }
         $st = $pdo->prepare('SELECT name,rating,body,created FROM reviews WHERE product_id=? ORDER BY id DESC LIMIT 50');
         $st->execute([$id]);
         $list = $st->fetchAll();
