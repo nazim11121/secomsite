@@ -19,6 +19,10 @@ function db(): PDO {
         id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120), email VARCHAR(160), address TEXT,
         total DECIMAL(10,2), items TEXT, created TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS reviews (
+        id INT AUTO_INCREMENT PRIMARY KEY, product_id INT NOT NULL, name VARCHAR(60), rating TINYINT, body VARCHAR(800),
+        created TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX (product_id)
+    )');
     // catalog is defined in catalog.php; reseed when the photo-based catalog differs from what is stored
     $rows = require __DIR__ . '/catalog.php';
     $have = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE img LIKE 'assets/img/%'")->fetchColumn();
