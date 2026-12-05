@@ -33,7 +33,7 @@
 
   const toast = m => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
   const open = el => { el.hidden = false; document.body.classList.add('lock'); };
-  const close = el => { el.hidden = true; if (!$$('.modal:not([hidden]), .drawer:not([hidden])').length) document.body.classList.remove('lock'); };
+  const close = el => { el.hidden = true; if (el.id === 'studio' && location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search); if (!$$('.modal:not([hidden]), .drawer:not([hidden])').length) document.body.classList.remove('lock'); };
   // product photo, or a neutral placeholder (never fake art) until a real photo exists
   const pic = (p, cls = '') => p.img
     ? '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(pname(p)) + '" loading="lazy">'
@@ -65,14 +65,36 @@
     l.forEach(p => {
       const a = document.createElement('article'); a.className = 'card';
       a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '</div>' +
-        '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>';
+        '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>' +
+        (p.rc > 0 ? '<div class="rate"><span class="stars" style="--r:' + p.ra + '"></span> ' + p.ra.toFixed(1) + ' <small>(' + p.rc + ')</small></div>' : '');
       a.onclick = () => openStudio(p); g.append(a);
     });
   }
   function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
   $$('#pills button').forEach(b => b.onclick = () => setGender(b.dataset.g));
   $$('#navlinks a[data-g]').forEach(a => a.addEventListener('click', () => setGender(a.dataset.g)));
-  $('#search').oninput = e => { st.q = e.target.value.toLowerCase(); renderGrid(); };
+  const setQ = v => { st.q = v.trim().toLowerCase(); $('#search').value = v; $('#hSearch').value = v; renderGrid(); };
+  $('#search').oninput = e => setQ(e.target.value);
+
+  // header search with live suggestions (matches English + Bangla names / types)
+  const hay = p => (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase();
+  const sg = $('#suggest'), hs = $('#hSearch');
+  function suggest() {
+    const q = hs.value.trim().toLowerCase();
+    if (!q) { sg.hidden = true; return; }
+    const m = st.products.filter(p => hay(p).includes(q)).slice(0, 6);
+    sg.innerHTML = m.length
+      ? m.map(p => '<button type="button" data-id="' + p.id + '">' + pic(p) + '<span>' + esc(pname(p)) + '<small>' + esc(gname(p.gender)) + ' · ' + money(p.price) + '</small></span></button>').join('') + '<button type="button" class="all">' + esc(t('search.all')) + '</button>'
+      : '<p>' + esc(t('search.none')) + '</p>';
+    sg.hidden = false;
+    $$('#suggest button[data-id]').forEach(b => b.onclick = () => { sg.hidden = true; openStudio(st.products.find(p => p.id == b.dataset.id)); });
+    const all = $('#suggest .all'); if (all) all.onclick = goResults;
+  }
+  function goResults() { sg.hidden = true; st.gender = 'all'; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === 'all')); setQ(hs.value); $('#shop').scrollIntoView({ behavior: 'smooth' }); }
+  hs.oninput = suggest;
+  hs.onkeydown = e => { if (e.key === 'Enter') goResults(); if (e.key === 'Escape') sg.hidden = true; };
+  document.addEventListener('mousedown', e => { if (!e.target.closest('#hsearch')) sg.hidden = true; });
+  $('#hsBtn').onclick = () => { const h = $('#hsearch'); h.classList.toggle('open'); if (h.classList.contains('open')) hs.focus(); };
   $('#sort').onchange = e => { st.sort = e.target.value; renderGrid(); };
 
   // ---------- product view + try-on ----------
@@ -96,11 +118,54 @@
     fillStudioText();
     $('#sizes').innerHTML = SIZES[st.cur.gender].map(s => '<button data-s="' + s + '">' + s + '</button>').join('');
     $$('#sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.s; $$('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+    history.replaceState(null, '', '#p=' + st.cur.id); setShare(); loadReviews();
     $('#strip').innerHTML = '';
     st.list.forEach((p, j) => { const b = document.createElement('button'); b.className = j === st.idx ? 'on' : ''; b.innerHTML = pic(p); b.onclick = () => selectIdx(j); $('#strip').append(b); });
     const on = $('#strip .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
     showProduct();
   }
+  // ---------- share ----------
+  const SOCIAL = { // TODO: replace with the store's real profile URLs (empty string hides a link)
+    Facebook: ['f', 'https://www.facebook.com/'], Instagram: ['IG', 'https://www.instagram.com/'], YouTube: ['YT', 'https://www.youtube.com/'],
+    WhatsApp: ['WA', 'https://wa.me/'], TikTok: ['TT', 'https://www.tiktok.com/']
+  };
+  $('#social').innerHTML = '<b data-i18n="foot.follow">' + esc(t('foot.follow')) + '</b>' + Object.entries(SOCIAL).filter(([, v]) => v[1])
+    .map(([n, v]) => '<a href="' + esc(v[1]) + '" target="_blank" rel="noopener" aria-label="' + n + '" title="' + n + '">' + v[0] + '</a>').join('');
+  function shareUrl() { return location.origin + location.pathname + '#p=' + st.cur.id; }
+  function setShare() {
+    const u = encodeURIComponent(shareUrl()), tx = encodeURIComponent(pname(st.cur));
+    $('#shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+    $('#shWa').href = 'https://wa.me/?text=' + tx + '%20' + u;
+    $('#shTg').href = 'https://t.me/share/url?url=' + u + '&text=' + tx;
+  }
+  $('#shCopy').onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); toast(t('share.copied')); } catch (e) { prompt(t('share.copy'), shareUrl()); } };
+
+  // ---------- reviews ----------
+  let rating = 0;
+  const starRow = r => '<span class="stars" style="--r:' + r + '"></span>';
+  async function loadReviews() {
+    const id = st.cur.id; $('#revList').innerHTML = ''; $('#revSum').textContent = '';
+    try {
+      const j = await (await fetch('api.php?action=reviews&id=' + id)).json();
+      if (!st.cur || st.cur.id !== id) return;
+      const p = st.products.find(x => x.id === id); if (p) { p.rc = j.count; p.ra = j.avg; }
+      $('#revSum').innerHTML = j.count ? starRow(j.avg) + ' <b>' + j.avg.toFixed(1) + '</b> · ' + esc(j.count === 1 ? t('rev.count1') : t('rev.count', { n: j.count })) : '';
+      $('#revList').innerHTML = j.count ? j.reviews.map(r => '<div class="rev">' + starRow(r.rating) + ' <b>' + esc(r.name) + '</b> <small>' + esc(String(r.created).slice(0, 10)) + '</small><p>' + esc(r.body) + '</p></div>').join('')
+        : '<p class="muted">' + esc(t('rev.none')) + '</p>';
+    } catch (e) { }
+  }
+  $$('#starsIn button').forEach(b => b.onclick = () => { rating = +b.dataset.v; $$('#starsIn button').forEach(x => x.classList.toggle('on', +x.dataset.v <= rating)); });
+  $('#revForm').onsubmit = async e => {
+    e.preventDefault(); const err = $('#revErr'); err.textContent = '';
+    if (!rating) { err.textContent = t('rev.pick'); return; }
+    const f = Object.fromEntries(new FormData(e.target));
+    try {
+      const r = await fetch('api.php?action=review', { method: 'POST', body: JSON.stringify({ id: st.cur.id, rating, name: f.name, body: f.body }) }); const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      e.target.reset(); rating = 0; $$('#starsIn button').forEach(x => x.classList.remove('on')); toast(t('rev.thanks')); await loadReviews(); renderGrid();
+    } catch (x) { err.textContent = x.message; }
+  };
+
   $('#prevP').onclick = () => selectIdx(st.idx - 1); $('#nextP').onclick = () => selectIdx(st.idx + 1);
   document.addEventListener('keydown', e => {
     if ($('#studio').hidden || !$('#cropper').hidden) return;
@@ -263,5 +328,6 @@
     try { st.products = await (await fetch('api.php?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
     catch (e) { $('#grid').innerHTML = '<p class="empty">' + esc(t('empty.load')) + '</p>'; return; }
     renderHome(); renderGrid(); renderCart();
+    const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
   })();
 })();

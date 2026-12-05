@@ -25,7 +25,12 @@
     <a href="#shop" data-g="kids" data-i18n="nav.kids">Kids</a>
     <a href="#how" data-i18n="nav.tryon">Virtual try-on</a>
   </nav>
+  <div class="hsearch" id="hsearch">
+    <input id="hSearch" type="search" autocomplete="off" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search saree, shirt, tee…" aria-label="Search">
+    <div class="suggest" id="suggest" hidden></div>
+  </div>
   <div class="actions">
+    <button class="icon" id="hsBtn" data-i18n-aria="search.aria" aria-label="Search">🔍</button>
     <button class="lang" id="langBtn" data-i18n-aria="lang" aria-label="Switch language"><span data-l="en">EN</span><span data-l="bn">বাং</span></button>
     <button class="icon theme" id="themeBtn" data-i18n-aria="theme" aria-label="Switch light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
     <button class="icon cart-btn" id="cartBtn" data-i18n-aria="cart" aria-label="Cart">🛍<b id="cartCount">0</b></button>
@@ -74,7 +79,7 @@
   </section>
 </main>
 
-<footer><span data-i18n="foot.1">© 2026 VESTIA · Demo store · Checkout is a mock (no payment taken)</span><span data-i18n="foot.2">Product photos: see CREDITS.md</span></footer>
+<footer><div class="social" id="social"></div><span data-i18n="foot.1">© 2026 VESTIA · Demo store · Checkout is a mock (no payment taken)</span><span data-i18n="foot.2">Product photos: see CREDITS.md</span></footer>
 
 <!-- Product / try-on -->
 <div class="modal studio" id="studio" hidden>
@@ -100,6 +105,18 @@
       <button class="btn ghost wide" id="fallbackBtn" data-i18n="fallback" hidden>Quick preview with just my face instead</button>
       <h4 data-i18n="size">Size</h4><div class="sizes" id="sizes"></div>
       <button class="btn primary wide" id="addCart" data-i18n="add">Add to cart</button>
+      <div class="share"><span data-i18n="share">Share</span>
+        <a id="shFb" target="_blank" rel="noopener" aria-label="Facebook">f</a><a id="shWa" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a><a id="shTg" target="_blank" rel="noopener" aria-label="Telegram">TG</a><button id="shCopy" data-i18n="share.copy">Copy link</button></div>
+      <h4 class="rev-h"><span data-i18n="rev.title">Customer reviews</span> <span class="rev-sum" id="revSum"></span></h4>
+      <div class="rev-list" id="revList"></div>
+      <form class="rev-form" id="revForm">
+        <h5 data-i18n="rev.write">Write a review</h5>
+        <div class="stars-in" id="starsIn" role="radiogroup" data-i18n-aria="rev.rating" aria-label="Rating"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div>
+        <input name="name" maxlength="60" data-i18n-ph="rev.name" placeholder="Your name" required>
+        <textarea name="body" rows="3" maxlength="800" data-i18n-ph="rev.text" placeholder="Share your experience" required></textarea>
+        <button class="btn primary wide" data-i18n="rev.submit">Submit review</button>
+        <p class="err" id="revErr"></p>
+      </form>
       <h4><span data-i18n="more">More in</span> <span id="spGender"></span></h4>
       <div class="strip" id="strip"></div>
     </div>
