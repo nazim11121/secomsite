@@ -37,6 +37,8 @@ function limited(key, max, windowMs) {
   if (a.length >= max) { hits.set(key, a); return true; }
   a.push(now); hits.set(key, a); return false;
 }
+const recent = (key, windowMs) => { const now = Date.now(), a = (hits.get(key) || []).filter(t => t > now - windowMs); hits.set(key, a); return a.length; };
+const record = key => hits.set(key, [...(hits.get(key) || []), Date.now()]);
 const clean = (s, n) => String(s ?? '').replace(/<[^>]*>/g, '').trim().slice(0, n);
 const readBody = (req, max = 6e6) => new Promise((ok, no) => {
   if (req.body !== undefined) return ok(typeof req.body === 'string' ? safe(req.body) : req.body || {});
@@ -105,7 +107,7 @@ async function tryon(req, send, d, ip) {
   const space = (process.env.SWAP_SPACE || 'https://tonyassi-face-swap.hf.space').replace(/\/+$/, ''), api = space + '/gradio_api';
   const hdr = process.env.HF_TOKEN ? { Authorization: 'Bearer ' + process.env.HF_TOKEN } : {};
   const limit = +process.env.TRYON_LIMIT || 8;
-  if (limited('swap' + ip, limit, 3600e3)) return send(429, { error: 'Try-on limit reached. Please try again later.' });
+  if (recent('swap' + ip, 3600e3) >= limit) return send(429, { error: 'Try-on limit reached. Please try again later.' });
   const i = await readBody(req), m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(i.face || '');
   if (!m || i.face.length > 4e6) return send(422, { error: 'Invalid face photo.' });
   const p = d.prepare('SELECT img FROM products WHERE id=?').get(+i.id || 0);
@@ -131,6 +133,7 @@ async function tryon(req, send, d, ip) {
     if (!url || !url.startsWith(space)) return send(502, { error: 'Unexpected result from the try-on service.' });
     const png = await fetch(url, { headers: hdr });
     if (!png.ok) return send(502, { error: 'Could not fetch the generated image.' });
+    record('swap' + ip);
     return send(200, { image: 'data:image/png;base64,' + Buffer.from(await png.arrayBuffer()).toString('base64') });
   } catch (e) { return send(e.code || 504, { error: e.message }); }
 }

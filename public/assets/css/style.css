@@ -294,3 +294,8 @@ footer{padding-right:clamp(72px,8vw,96px)}
 .chk{display:flex;align-items:center;gap:10px;font-size:.88rem;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--a)}
 .tune h4{margin:12px 0 8px}
 .tune .swatches{flex-wrap:wrap}.tune .swatches button{width:32px;height:32px;cursor:pointer}
+
+/* category / hero cards: portrait crop anchored to the top so heads are never cut */
+.cat{aspect-ratio:3/4}
+.cat img,.cat .ph{object-position:50% 8%}
+.tile img,.tile .ph{object-position:50% 6%}
