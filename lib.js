@@ -120,6 +120,7 @@ async function handle(req, res) {
       return send(200, { ok: true, order: order.id, total });
     }
     if (action === 'tryon' && req.method === 'POST') return await tryon(req, send, d, ip);
+    if (action === 'vton' && req.method === 'POST') return await vton(req, send, d, ip);
     return send(400, { error: 'Bad request' });
   } catch (e) { return send(500, { error: 'Server error: ' + e.message }); }
 }
@@ -157,6 +158,42 @@ async function tryon(req, send, d, ip) {
     if (!png.ok) return send(502, { error: 'Could not fetch the generated image.' });
     record('swap' + ip);
     return send(200, { image: 'data:image/png;base64,' + Buffer.from(await png.arrayBuffer()).toString('base64') });
+  } catch (e) { return send(e.code || 504, { error: e.message }); }
+}
+
+// Full-body virtual try-on (garment on the customer's own photo) via a public Hugging Face Space (default yisol/IDM-VTON, non-commercial).
+async function vton(req, send, d, ip) {
+  const space = (process.env.VTON_SPACE || 'https://yisol-idm-vton.hf.space').replace(/\/+$/, '');
+  const hdr = process.env.HF_TOKEN ? { Authorization: 'Bearer ' + process.env.HF_TOKEN } : {};
+  const limit = +process.env.VTON_LIMIT || 4;
+  if (recent('vton' + ip, 3600e3) >= limit) return send(429, { error: 'Realistic try-on limit reached. Please try again later.' });
+  const i = await readBody(req), m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(i.person || '');
+  if (!m || i.person.length > 4e6) return send(422, { error: 'Invalid photo.' });
+  const p = d.prepare('SELECT name, img FROM products WHERE id=? AND active=1').get(+i.id || 0);
+  if (!p || !p.img || p.img.includes('..') || !fs.existsSync(path.join(PUB, p.img))) return send(404, { error: 'Unknown product.' });
+  try {
+    const ver = (await (await fetch(space + '/config', { headers: hdr })).json().catch(() => ({}))).version || '4';
+    const api = +String(ver).split('.')[0] >= 5 ? space + '/gradio_api' : space;
+    const up = async (buf, name) => {
+      const fd = new FormData(); fd.append('files', new Blob([buf], { type: 'image/jpeg' }), name);
+      const r = await fetch(api + '/upload', { method: 'POST', body: fd, headers: hdr }); const j = await r.json().catch(() => null);
+      if (!r.ok || !j?.[0]) throw Object.assign(new Error('The try-on service is unavailable right now (' + r.status + ').'), { code: 502 });
+      return { path: j[0], meta: { _type: 'gradio.FileData' } };
+    };
+    const person = await up(Buffer.from(m[1], 'base64'), 'person.jpg'), garm = await up(fs.readFileSync(path.join(PUB, p.img)), 'garment.jpg');
+    const r = await fetch(api + '/call/tryon', { method: 'POST', headers: { ...hdr, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: [{ background: person, layers: [], composite: null }, garm, String(p.name).slice(0, 80), true, false, 30, 42] }) });
+    const ev = (await r.json().catch(() => ({}))).event_id;
+    if (!r.ok || !ev) return send(502, { error: 'The try-on service refused the request (' + r.status + ').' });
+    const stream = await (await fetch(api + '/call/tryon/' + ev, { headers: hdr })).text();
+    const mm = /event: complete\s+data: (\[.*\])/s.exec(stream);
+    if (!mm) return send(503, { error: /quota|GPU/i.test(stream) ? 'The free AI quota is used up right now. Please try again later.' : 'The AI could not dress this photo. Use a bright, front-facing, full-body photo with a plain background.' });
+    const url = JSON.parse(mm[1])[0]?.url;
+    if (!url || !url.startsWith(space)) return send(502, { error: 'Unexpected result from the try-on service.' });
+    const img = await fetch(url, { headers: hdr });
+    if (!img.ok) return send(502, { error: 'Could not fetch the generated image.' });
+    record('vton' + ip);
+    return send(200, { image: 'data:image/png;base64,' + Buffer.from(await img.arrayBuffer()).toString('base64') });
   } catch (e) { return send(e.code || 504, { error: e.message }); }
 }
 

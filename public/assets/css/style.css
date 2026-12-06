@@ -207,6 +207,17 @@ footer{padding-right:clamp(72px,8vw,96px)}
 .fb:hover{background:#1877f2!important}.ig:hover{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)!important}
 .yt:hover{background:#f00!important}.wa:hover{background:#25d366!important}.tt:hover{background:#000!important}.tg:hover{background:#27a7e7!important}
 .hsearch{position:relative;flex:1;max-width:340px;margin-left:auto}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hsearch::before{content:"";position:absolute;inset:-2px;border-radius:999px;background:conic-gradient(from var(--ang),#ff3d81,#ffb400,#25d366,#27a7e7,#962fbf,#ff3d81);animation:hsSpin 3.5s linear infinite;opacity:.85;filter:blur(.3px)}
+.hsearch:focus-within::before{animation-duration:1.6s;opacity:1;filter:blur(4px)}
+@keyframes hsSpin{to{--ang:360deg}}
+.hsearch input{position:relative;z-index:1;border:0!important}
+.hs-type{position:absolute;z-index:2;left:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mut);font-size:.9rem;white-space:nowrap;overflow:hidden;max-width:calc(100% - 30px)}
+.hs-type::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--ink);animation:hsBlink 1s steps(1) infinite}
+@keyframes hsBlink{50%{opacity:0}}
+.hs-type.off{display:none}
+.hsearch input::placeholder{color:transparent}
+@media(prefers-reduced-motion:reduce){.hsearch::before,.hs-type::after{animation:none}}
 .hsearch input{width:100%;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-size:.9rem}
 .hsearch input:focus{outline:2px solid var(--b);outline-offset:1px}
 #hsBtn{display:none}
@@ -312,3 +323,5 @@ footer{padding-right:clamp(72px,8vw,96px)}
 
 /* featured row */
 .shop.featured{padding-bottom:0}
+
+.links a.new3d{position:relative}.links a.new3d::after{content:'NEW';margin-left:6px;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:99px;background:var(--grad);color:#fff;vertical-align:middle}

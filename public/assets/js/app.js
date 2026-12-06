@@ -107,6 +107,23 @@
   hs.onkeydown = e => { if (e.key === 'Enter') goResults(); if (e.key === 'Escape') sg.hidden = true; };
   document.addEventListener('mousedown', e => { if (!e.target.closest('#hsearch')) sg.hidden = true; });
   $('#hsBtn').onclick = () => { const h = $('#hsearch'); h.classList.toggle('open'); if (h.classList.contains('open')) hs.focus(); };
+
+  // typing animation with blinking caret inside the header search
+  const WORDS = { en: ['saree', 'shirt', 'tee', 'panjabi', 'burkha', 'bag'], bn: ['শাড়ি', 'শার্ট', 'টি-শার্ট', 'পাঞ্জাবি', 'বোরকা', 'ব্যাগ'] };
+  const ty = document.createElement('span'); ty.className = 'hs-type'; ty.setAttribute('aria-hidden', 'true'); hs.after(ty);
+  let wi = 0, ci = 0, del = false;
+  const syncTy = () => ty.classList.toggle('off', !!hs.value || document.activeElement === hs);
+  ['input', 'focus', 'blur'].forEach(ev => hs.addEventListener(ev, () => setTimeout(syncTy, 0)));
+  (function tick() {
+    const w = WORDS[st.lang] || WORDS.en; wi %= w.length; const word = w[wi], pre = st.lang === 'bn' ? 'খুঁজুন: ' : 'Search ';
+    ty.textContent = pre + word.slice(0, ci);
+    let d = del ? 45 : 110;
+    if (!del && ci === word.length) { d = 1300; del = true; }
+    else if (del && ci === 0) { del = false; wi++; d = 350; }
+    else ci += del ? -1 : 1;
+    setTimeout(tick, d);
+  })();
+  syncTy();
   $('#sort').onchange = e => { st.sort = e.target.value; renderGrid(); };
 
   // ---------- product view + try-on ----------
@@ -121,7 +138,7 @@
   }
   function fillStudioText() {
     $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
-    $('#spGender').textContent = gname(st.cur.gender); setJump();
+    $('#spGender').textContent = gname(st.cur.gender); setJump(); $('#to3d').href = 'studio.html?p=' + st.cur.id;
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
     if (!st.result && st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type)) $('#tryErr').textContent = t('err.nohead');
   }

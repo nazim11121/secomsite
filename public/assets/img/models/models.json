@@ -1,0 +1,9 @@
+[
+  { "id": "m1", "gender": "men",   "img": "assets/img/shirt-3.jpg",        "name": "Model 1" },
+  { "id": "m2", "gender": "men",   "img": "assets/img/shirt-1.jpg",        "name": "Model 2" },
+  { "id": "m3", "gender": "men",   "img": "assets/img/tshirt-4.jpg",       "name": "Model 3" },
+  { "id": "w1", "gender": "women", "img": "assets/img/threepiece-4.jpg",   "name": "Model 1" },
+  { "id": "w2", "gender": "women", "img": "assets/img/dress-1.jpg",        "name": "Model 2" },
+  { "id": "k1", "gender": "kids",  "img": "assets/img/frock-1.jpg",        "name": "Model 1" },
+  { "id": "k2", "gender": "kids",  "img": "assets/img/kids-tshirt-4.jpg",  "name": "Model 2" }
+]

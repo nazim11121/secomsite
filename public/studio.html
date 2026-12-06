@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try-on Studio — VESTIA</title>
+<meta name="description" content="Pick a model, choose any outfit and see it on a real person before you buy.">
+<script>
+  (function () {
+    var d = document.documentElement, t = localStorage.getItem('theme');
+    d.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    d.lang = localStorage.getItem('lang') || ((navigator.language || '').toLowerCase().indexOf('bn') === 0 ? 'bn' : 'en');
+  })();
+</script>
+<link rel="stylesheet" href="assets/css/studio.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="./">VEST<span>IA</span></a>
+  <span class="ttl" data-t="title">Try-on Studio</span>
+  <div class="bar-r">
+    <a class="btn ghost sm" href="./#shop" data-t="shop">← Shop</a>
+    <button class="icon" id="langBtn" aria-label="Language"><span data-l="en">EN</span><span data-l="bn">বাং</span></button>
+    <button class="icon" id="themeBtn" aria-label="Theme"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+  </div>
+</header>
+
+<main class="studio">
+  <section class="left">
+    <div class="topbar"><div class="seg" id="bodySeg" role="tablist" aria-label="Model">
+      <button data-b="male" role="tab" data-t="male">Male</button>
+      <button data-b="female" role="tab" class="on" data-t="female">Female</button>
+      <button data-b="kid" role="tab" data-t="kid">Kid</button>
+    </div></div>
+    <div class="stage" id="stage">
+      <div class="ph" id="ph"><img id="phImg" alt="">
+        <div class="phbusy" id="phBusy" hidden><i class="spin"></i><span id="phMsg"></span></div>
+        <div class="phtools"><button class="btn ghost sm" id="phCmp" hidden data-t="compare">Compare</button><a class="btn ghost sm" id="phSave" hidden download="vestia-tryon.png" data-t="save">Save picture</a></div>
+      </div>
+      <div class="now" id="now" hidden></div>
+    </div>
+    <div class="models" id="models" aria-label="Models"></div>
+    <div class="shelf">
+      <div class="shelf-h"><h2 data-t="outfits">Outfits</h2><div class="chips" id="kindChips"></div></div>
+      <div class="strip" id="strip" role="listbox" aria-label="Outfits"></div>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <details class="sec" id="secReal" open>
+      <summary><b>★</b><span data-t="s_real">Try on your own photo</span></summary>
+      <div class="sec-b">
+        <p class="muted" data-t="real_help">Upload a full-body photo (front-facing, plain background) and the AI dresses you in the selected outfit.</p>
+        <div class="bodyprev" id="bodyPrev" hidden><img alt=""><button class="x" id="bodyClear" aria-label="Remove">✕</button></div>
+        <div class="row"><label class="btn ghost sm file"><span data-t="up_body">Upload full-body photo</span><input type="file" id="bodyFile" accept="image/*" hidden></label></div>
+        <label class="chk"><input type="checkbox" id="consent"><span data-t="consent">I agree my photo is sent to a third-party AI service to make this picture. It is not stored on our server.</span></label>
+        <p class="err" id="realErr" role="alert"></p>
+      </div>
+    </details>
+    <p class="muted tips" data-t="tips">Tip: the AI takes up to a minute for each new outfit. Results are kept while this page is open.</p>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="assets/js/studio.js"></script>
+</body>
+</html>
