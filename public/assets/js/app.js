@@ -67,12 +67,53 @@
     const g = $('#grid'); g.innerHTML = '';
     if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
     l.forEach(p => g.append(mkCard(p)));
-    renderFeatured();
+    renderFeatured(); renderArrivals();
   }
   function renderFeatured() {
     const box = $('#featGrid'), sec = $('#featured'); if (!box) return;
     const l = st.products.filter(p => p.featured).slice(0, 8); sec.hidden = !l.length; box.innerHTML = ''; l.forEach(p => box.append(mkCard(p)));
   }
+  // ---------- new arrivals: auto-rotating 3D carousel ----------
+  const arr = { list: [], i: 0, timer: 0 };
+  function renderArrivals() {
+    const sec = $('#arrivals'); if (!sec) return;
+    const pool = st.products.filter(p => p.img);
+    const isNew = pool.filter(p => p.tag === 'New');
+    const rest = [...pool].sort((a, b) => b.id - a.id).filter(p => !isNew.includes(p));
+    arr.list = [...isNew, ...rest].slice(0, 7); arr.i = Math.min(arr.i, Math.max(0, arr.list.length - 1));
+    sec.hidden = arr.list.length < 3;
+    const box = $('#arrStage'); box.innerHTML = '';
+    arr.list.forEach((p, k) => {
+      const c = document.createElement('article'); c.className = 'arr-card';
+      c.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '</div>' +
+        '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>';
+      c.onclick = () => { if (k === arr.i) openStudio(p); else arrGo(k); };
+      box.append(c);
+    });
+    $('#arrDots').innerHTML = arr.list.map((_, k) => '<i data-k="' + k + '"></i>').join('');
+    $$('#arrDots i').forEach(d => d.onclick = () => arrGo(+d.dataset.k));
+    arrPlace(); arrAuto();
+  }
+  function arrPlace() {
+    const n = arr.list.length;
+    $$('#arrStage .arr-card').forEach((c, k) => {
+      let o = ((k - arr.i) % n + n) % n; if (o > n / 2) o -= n;
+      c.dataset.o = Math.abs(o) > 2 ? 'x' : o; c.style.setProperty('--o', o);
+      c.classList.toggle('on', o === 0);
+    });
+    $$('#arrDots i').forEach((d, k) => d.classList.toggle('on', k === arr.i));
+  }
+  function arrGo(k) { const n = arr.list.length; arr.i = (k + n) % n; arrPlace(); arrAuto(); }
+  function arrAuto() {
+    clearInterval(arr.timer);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    arr.timer = setInterval(() => { if (!document.hidden && !$('#arrStage').matches(':hover')) arrGo(arr.i + 1); }, 3500);
+  }
+  $('#arrPrev').onclick = () => arrGo(arr.i - 1); $('#arrNext').onclick = () => arrGo(arr.i + 1);
+  { let x0 = null; const s = $('#arrStage');
+    s.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    s.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) arrGo(arr.i + (e.clientX < x0 ? 1 : -1)); x0 = null; }); }
+
   function mkCard(p) {
     {
       const a = document.createElement('article'); a.className = 'card';
