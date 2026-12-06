@@ -1,15 +1,19 @@
 // Admin API (single admin from ADMIN_EMAIL / ADMIN_PASSWORD environment variables). Never hard-code credentials here.
 const crypto = require('crypto');
 const GENDERS = ['women', 'men', 'kids'], TAGS = ['', 'New', 'Bestseller', 'Premium', 'Sale'];
-const SECRET = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString('hex'); // random per start unless ADMIN_SECRET is set
+// Session signing key. Must be identical on every server instance (serverless!), so it is derived from ADMIN_SECRET,
+// or else from the admin credentials themselves (changing the password logs everyone out). Never random per process.
+const secret = () => process.env.ADMIN_SECRET || crypto.createHash('sha256').update(`${process.env.ADMIN_EMAIL}
+${process.env.ADMIN_PASSWORD}
+vestia-admin-session`).digest('hex');
 const sha = x => crypto.createHash('sha256').update(String(x)).digest();
 const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
-const sign = exp => exp + '.' + crypto.createHmac('sha256', SECRET).update(String(exp)).digest('hex');
+const sign = exp => exp + '.' + crypto.createHmac('sha256', secret()).update(String(exp)).digest('hex');
 const COOKIE = 'vadmin', TTL = 8 * 3600;
 
 module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean }) => async function adminApi(action, req, res, send, d, ip) {
   const cookie = n => (/(?:^|;\s*)([^=;]+)=([^;]*)/g, (req.headers.cookie || '').split(/;\s*/).map(c => c.split('=')).find(c => c[0] === n)?.[1] || '');
-  const authed = () => { const [exp, sig] = cookie(COOKIE).split('.'); return !!exp && +exp > Date.now() / 1000 && sig && sig.length === 64 && same(sign(exp), exp + '.' + sig); };
+  const authed = () => { if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) return false; const [exp, sig] = cookie(COOKIE).split('.'); return !!exp && +exp > Date.now() / 1000 && sig && sig.length === 64 && same(sign(exp), exp + '.' + sig); };
   const setCookie = (val, age) => res.setHeader('Set-Cookie', `${COOKIE}=${val}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}` + (req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''));
   if (req.method === 'POST') { // CSRF belt-and-braces on top of SameSite=Strict
     const o = req.headers.origin; if (o) { try { if (new URL(o).host !== req.headers.host) return send(403, { error: 'Bad origin.' }); } catch { return send(403, { error: 'Bad origin.' }); } }
