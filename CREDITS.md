@@ -36,3 +36,5 @@ Models in the photos are real people. Pexels licence prohibits implying endorsem
 | kids-tshirt-3.jpg | daniel duarte | https://www.pexels.com/photo/15474040/ |
 | kids-tshirt-4.jpg | daniel tobby | https://www.pexels.com/photo/29215113/ |
 | kids-tshirt-5.jpg | gour photography | https://www.pexels.com/photo/19041151/ |
+## Burkha & bag photos (added Dec 2026)
+`public/assets/img/burkha-1..6.jpg`, `bag-1..7.jpg` were supplied by the store owner. **Source and licence are not recorded**; confirm you have the right to use them commercially. `burkha-3.jpg` and `burkha-4.jpg` carry another shop's watermark/logo. Names and prices of these 13 products in `data/catalog.json` are placeholders.

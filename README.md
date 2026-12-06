@@ -24,3 +24,6 @@ Open http://localhost:3000
 - Result keeps the model's body and garment; it shows the garment with your face, not fit.
 - Privacy: the face photo leaves the device (server -> Hugging Face), not stored by this app. Add consent wording.
 - Checkout is mock; `$` hard-coded. Photo credits: `CREDITS.md`.
+
+## Admin panel
+`/admin` (e.g. http://localhost:3000/admin). Single admin from environment variables `ADMIN_EMAIL` / `ADMIN_PASSWORD` (put them in a git-ignored `.env`, see `.env.example`; never commit them). Manage products (add/edit/delete, Women/Men/Kids, kind, price, tag, **Featured**, **Visible** switch, image upload), product kinds (Saree, Burkha, Bag… with sizes and Bangla names), view/export orders, delete reviews. After the first run the database (`data/vestia.db`) is the source of truth; `data/catalog.json` is only the first-run seed. Uploads go to `public/assets/img/uploads/`. **Needs a writable disk** (your PC / VPS); on Vercel changes would not persist.

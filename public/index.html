@@ -54,6 +54,11 @@
 
   <section class="cats" id="cats"></section>
 
+  <section class="shop featured" id="featured" hidden>
+    <h2 data-i18n="feat.title">Featured products</h2>
+    <div class="grid" id="featGrid"></div>
+  </section>
+
   <section class="shop" id="shop">
     <div class="shop-head">
       <h2 data-i18n="shop.title">The collection</h2>
@@ -88,6 +93,7 @@
     <button class="close" data-close>✕</button>
     <div class="studio-stage">
       <div class="photo-frame" id="photoFrame"></div>
+      <div class="zoom-ctl"><button type="button" id="zIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zReset" aria-label="Reset zoom" title="Reset zoom">⟲</button></div>
       <div class="busy" id="busy" hidden><div class="spin"></div><p data-i18n-html="busy">Creating your look…<br><small>AI try-on, about 10 seconds</small></p></div>
       <button class="nav-arrow l" id="prevP" aria-label="Previous">‹</button>
       <button class="nav-arrow r" id="nextP" aria-label="Next">›</button>
@@ -174,5 +180,6 @@
 <div class="toast" id="toast"></div>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/zoom.js"></script>
 </body>
 </html>

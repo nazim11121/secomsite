@@ -4,6 +4,7 @@
   // Rate set by the store owner: 1 USD = 128 BDT (fixed, not a live rate).
   const BDT_RATE = 128;
   const money = n => document.documentElement.lang === 'bn' ? '৳' + Math.round(n * BDT_RATE).toLocaleString('bn-BD') : '$' + n.toFixed(0);
+  const SIZE_BY_TYPE = { burkha: ['52', '54', '56', '58', '60'], bag: ['Free'] };
   const SIZES = { kids: ['2-3Y', '4-5Y', '6-7Y', '8-9Y'], men: ['S', 'M', 'L', 'XL', 'XXL'], women: ['XS', 'S', 'M', 'L', 'XL'] };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const st = { products: [], gender: 'all', q: '', sort: '', cart: JSON.parse(localStorage.getItem('cart') || '[]'), cur: null, list: [], idx: 0, size: null, face: sessionStorage.getItem('face') || null, result: null, busy: false, lang: document.documentElement.lang === 'bn' ? 'bn' : 'en', tried: false };
@@ -65,13 +66,21 @@
     if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : b.price - a.price);
     const g = $('#grid'); g.innerHTML = '';
     if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
-    l.forEach(p => {
+    l.forEach(p => g.append(mkCard(p)));
+    renderFeatured();
+  }
+  function renderFeatured() {
+    const box = $('#featGrid'), sec = $('#featured'); if (!box) return;
+    const l = st.products.filter(p => p.featured).slice(0, 8); sec.hidden = !l.length; box.innerHTML = ''; l.forEach(p => box.append(mkCard(p)));
+  }
+  function mkCard(p) {
+    {
       const a = document.createElement('article'); a.className = 'card';
       a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '</div>' +
         '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>' +
         (p.rc > 0 ? '<div class="rate"><span class="stars" style="--r:' + p.ra + '"></span> ' + p.ra.toFixed(1) + ' <small>(' + p.rc + ')</small></div>' : '');
-      a.onclick = () => openStudio(p); g.append(a);
-    });
+      a.onclick = () => openStudio(p); return a;
+    }
   }
   function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
   $$('#pills button').forEach(b => b.onclick = () => setGender(b.dataset.g));
@@ -107,21 +116,23 @@
     st.result = null; st.tried = false; $('#photoFrame').innerHTML = pic(st.cur, 'big');
     ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = true); $('#tuneBox').hidden = true;
     $('#tryBtn').hidden = !st.cur.img || !st.cur.head;
-    $('#tryErr').textContent = st.cur.img && !st.cur.head ? t('err.nohead') : '';
+    $('#tryErr').textContent = st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type) ? t('err.nohead') : '';
     $('#tryBtn').textContent = t('try'); setFb(false);
   }
   function fillStudioText() {
     $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
     $('#spGender').textContent = gname(st.cur.gender); setJump();
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
-    if (!st.result && st.cur.img && !st.cur.head) $('#tryErr').textContent = t('err.nohead');
+    if (!st.result && st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type)) $('#tryErr').textContent = t('err.nohead');
   }
   function selectIdx(i) {
     if (st.busy) return;
     st.idx = (i + st.list.length) % st.list.length; st.cur = st.list[st.idx]; st.size = null;
     fillStudioText();
-    $('#sizes').innerHTML = SIZES[st.cur.gender].map(s => '<button data-s="' + s + '">' + s + '</button>').join('');
+    const szs = SIZE_BY_TYPE[st.cur.type] || SIZES[st.cur.gender];
+    $('#sizes').innerHTML = szs.map(s => '<button data-s="' + s + '">' + (s === 'Free' ? esc(t('size.free')) : s) + '</button>').join('');
     $$('#sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.s; $$('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+    if (szs.length === 1) $$('#sizes button')[0].click();
     history.replaceState(null, '', '#p=' + st.cur.id); setShare(); loadReviews();
     $('#strip').innerHTML = '';
     st.list.forEach((p, j) => { const b = document.createElement('button'); b.className = j === st.idx ? 'on' : ''; b.innerHTML = pic(p); b.onclick = () => selectIdx(j); $('#strip').append(b); });
@@ -406,6 +417,10 @@
   (async () => {
     try { st.products = await (await fetch('api?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
     catch (e) { $('#grid').innerHTML = '<p class="empty">' + esc(t('empty.load')) + '</p>'; return; }
+    try {
+      (await (await fetch('api?action=types')).json()).forEach(x => { I18N.en['type.' + x.key] = x.en; I18N.bn['type.' + x.key] = x.bn || x.en; if (x.sizes.length) SIZE_BY_TYPE[x.key] = x.sizes; else delete SIZE_BY_TYPE[x.key]; });
+    } catch (e) { }
+    st.products.forEach(p => { if (p.bn) BN_NAMES[p.name] = p.bn; });
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
   })();

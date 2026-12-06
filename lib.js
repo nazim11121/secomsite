@@ -12,16 +12,32 @@ const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'ut
 let _db;
 function db() {
   if (_db) return _db;
-  const file = path.join(DATA, 'vestia.db'), fresh = !fs.existsSync(file);
+  const file = path.join(DATA, 'vestia.db');
   _db = new DatabaseSync(file);
   _db.exec(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY, name TEXT, gender TEXT, type TEXT, price REAL, c1 TEXT, c2 TEXT, pattern TEXT, tag TEXT, img TEXT);
     CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, name TEXT, rating INTEGER, body TEXT, created TEXT DEFAULT (datetime('now')));
-    CREATE INDEX IF NOT EXISTS rv_p ON reviews(product_id);`);
-  const rows = readJson('catalog.json');
-  if (fresh || _db.prepare('SELECT COUNT(*) c FROM products').get().c !== rows.length) {
-    _db.exec('DELETE FROM products');
+    CREATE INDEX IF NOT EXISTS rv_p ON reviews(product_id);
+    CREATE TABLE IF NOT EXISTS types (key TEXT PRIMARY KEY, en TEXT NOT NULL, bn TEXT DEFAULT '', sizes TEXT DEFAULT '', sort INTEGER DEFAULT 0);`);
+  // migration: admin-managed columns
+  const cols = _db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
+  const migrated = !cols.includes('name_bn');
+  for (const [c, def] of [['name_bn', "TEXT DEFAULT ''"], ['active', 'INTEGER DEFAULT 1'], ['featured', 'INTEGER DEFAULT 0'], ['sort', 'INTEGER DEFAULT 0']])
+    if (!cols.includes(c)) _db.exec(`ALTER TABLE products ADD COLUMN ${c} ${def}`);
+  // first run only: seed products from data/catalog.json. After that the database is the source of truth (admin panel).
+  if (_db.prepare('SELECT COUNT(*) c FROM products').get().c === 0) {
     const ins = _db.prepare('INSERT INTO products (name,gender,type,price,c1,c2,pattern,tag,img) VALUES (?,?,?,?,?,?,?,?,?)');
-    rows.forEach(r => ins.run(...r));
+    readJson('catalog.json').forEach(r => ins.run(...r));
+  }
+  let i18n = {}; try { const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(PUB, 'assets/js/i18n.js'), 'utf8'), { window: w }); i18n = w; } catch (e) { }
+  if (migrated || _db.prepare('SELECT COUNT(*) c FROM products').get().c > 0 && _db.prepare("SELECT COUNT(*) c FROM products WHERE name_bn<>''").get().c === 0) {
+    const up = _db.prepare("UPDATE products SET name_bn=? WHERE name=? AND (name_bn IS NULL OR name_bn='')");
+    for (const [en, bn] of Object.entries(i18n.BN_NAMES || {})) up.run(bn, en);
+  }
+  if (_db.prepare('SELECT COUNT(*) c FROM types').get().c === 0) {
+    const SZ = { burkha: '52,54,56,58,60', bag: 'Free' }, ins = _db.prepare('INSERT INTO types (key,en,bn,sizes,sort) VALUES (?,?,?,?,?)');
+    Object.keys((i18n.I18N || { en: {} }).en).filter(k => k.startsWith('type.')).forEach((k, i) => ins.run(k.slice(5), i18n.I18N.en[k], i18n.I18N.bn[k] || '', SZ[k.slice(5)] || '', i));
+    const used = _db.prepare('SELECT DISTINCT type FROM products').all().map(r => r.type), have = new Set(_db.prepare('SELECT key FROM types').all().map(r => r.key));
+    used.filter(k => !have.has(k)).forEach((k, i) => ins.run(k, k[0].toUpperCase() + k.slice(1), '', SZ[k] || '', 100 + i));
   }
   if (_db.prepare('SELECT COUNT(*) c FROM reviews').get().c === 0) { // DEMO reviews, only on an empty table
     const ids = Object.fromEntries(_db.prepare('SELECT name,id FROM products').all().map(p => [p.name, p.id]));
@@ -47,6 +63,8 @@ const readBody = (req, max = 6e6) => new Promise((ok, no) => {
 });
 const safe = s => { try { return JSON.parse(s) || {}; } catch { return {}; } };
 
+const adminApi = require('./admin')({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean });
+
 async function handle(req, res) {
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };
   const url = new URL(req.url, 'http://x'), action = url.searchParams.get('action') || '';
@@ -56,9 +74,13 @@ async function handle(req, res) {
     if (action === 'products' && req.method === 'GET') {
       const heads = readJson('heads.json'), tryon = readJson('tryon.json');
       const rows = d.prepare(`SELECT p.*, COALESCE(r.c,0) rc, COALESCE(r.a,0) ra FROM products p
-        LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id ORDER BY p.id`).all();
-      return send(200, rows.map(r => { const k = path.basename(r.img), t = tryon[k]; return { ...r, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; }));
+        LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id WHERE p.active=1 ORDER BY p.sort, p.id`).all();
+      return send(200, rows.map(({ name_bn, active, sort, ...r }) => { const k = path.basename(r.img), t = tryon[k]; return { ...r, bn: name_bn || '', featured: !!r.featured, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; }));
     }
+    if (action === 'types' && req.method === 'GET') {
+      return send(200, d.prepare('SELECT key,en,bn,sizes FROM types ORDER BY sort,key').all().map(t => ({ ...t, sizes: t.sizes ? t.sizes.split(',').map(x => x.trim()).filter(Boolean) : [] })));
+    }
+    if (action.startsWith('admin_')) return await adminApi(action, req, res, send, d, ip);
     if (action === 'reviews' && req.method === 'GET') {
       const id = +url.searchParams.get('id') || 0;
       if (id === 0) {

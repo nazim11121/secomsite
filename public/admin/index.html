@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VESTIA Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- Login -->
+<main class="login" id="login" hidden>
+  <form class="login-box" id="loginForm" autocomplete="on">
+    <div class="brand">VEST<i>IA</i> <small>Admin</small></div>
+    <label>Email<input type="email" name="email" autocomplete="username" required autofocus></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Log in</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</main>
+
+<!-- App -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="brand">VEST<i>IA</i> <small>Admin</small></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="products" class="on">Products</button>
+      <button data-tab="kinds">Product kinds</button>
+      <button data-tab="orders">Orders</button>
+      <button data-tab="reviews">Reviews</button>
+    </nav>
+    <div class="who"><a href="/" target="_blank" rel="noopener">View site ↗</a><span id="me"></span><button class="btn ghost sm" id="logout">Log out</button></div>
+  </header>
+
+  <!-- Products -->
+  <section class="pane" id="pane-products">
+    <div class="gtabs" id="gtabs">
+      <button data-g="all" class="on">All <b id="cAll">0</b></button>
+      <button data-g="women">Women <b id="cWomen">0</b></button>
+      <button data-g="men">Men <b id="cMen">0</b></button>
+      <button data-g="kids">Kids <b id="cKids">0</b></button>
+      <button data-g="featured">★ Featured <b id="cFeat">0</b></button>
+    </div>
+    <div class="bar">
+      <input id="pq" type="search" placeholder="Search name…">
+      <select id="pkind"><option value="">All kinds</option></select>
+      <select id="pstatus"><option value="">Any status</option><option value="1">Active</option><option value="0">Hidden</option></select>
+      <span class="grow"></span>
+      <button class="btn primary" id="addProduct">+ Add product</button>
+    </div>
+    <div class="table-wrap"><table class="tbl" id="ptable"><thead><tr>
+      <th></th><th>Name</th><th>For</th><th>Kind</th><th class="num">Price</th><th>Tag</th><th class="c">Featured</th><th class="c">Visible</th><th></th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="pager" id="ppager"></div>
+    <p class="muted" id="pempty" hidden>No products match.</p>
+  </section>
+
+  <!-- Product kinds -->
+  <section class="pane" id="pane-kinds" hidden>
+    <div class="bar"><p class="muted grow">Kinds (Saree, Burkha, Bag…) label the product cards and decide the size buttons. Blank sizes = default sizes for women / men / kids.</p><button class="btn primary" id="addKind">+ Add kind</button></div>
+    <div class="table-wrap"><table class="tbl" id="ktable"><thead><tr><th>Key</th><th>English</th><th>বাংলা</th><th>Sizes</th><th class="num">Order</th><th class="num">Products</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Orders -->
+  <section class="pane" id="pane-orders" hidden>
+    <div class="bar"><p class="muted grow">Newest first (last 500). Orders are stored in <code>data/orders.txt</code>. Contains customer details — keep private.</p><button class="btn ghost" id="exportOrders">Export CSV</button></div>
+    <div id="orders"></div>
+    <div class="pager" id="opager"></div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="pane" id="pane-reviews" hidden>
+    <div class="bar"><p class="muted grow">Latest 300 reviews. Delete spam or abusive posts.</p></div>
+    <div id="reviews"></div>
+    <div class="pager" id="rpager"></div>
+  </section>
+</div>
+
+<!-- Product dialog -->
+<dialog id="pdlg">
+  <form method="dialog" id="pform" class="dlg">
+    <h3 id="pttl">Add product</h3>
+    <div class="grid2">
+      <label class="span2">Name (English)<input name="name" maxlength="120" required></label>
+      <label class="span2">নাম (বাংলা) <small>optional</small><input name="name_bn" maxlength="160"></label>
+      <label>For<select name="gender" required><option value="women">Women</option><option value="men">Men</option><option value="kids">Kids</option></select></label>
+      <label>Kind<select name="type" id="ptype" required></select></label>
+      <label>Price ($)<input name="price" type="number" min="0" step="0.01" required></label>
+      <label>Tag<select name="tag"><option value="">None</option><option>New</option><option>Bestseller</option><option>Premium</option><option>Sale</option></select></label>
+      <label>Display order <small>lower = first</small><input name="sort" type="number" step="1" value="0"></label>
+      <div class="checks"><label class="chk"><input type="checkbox" name="featured"> ★ Featured on home page</label><label class="chk"><input type="checkbox" name="active" checked> Visible in the shop</label></div>
+      <div class="span2 imgbox">
+        <div class="prev" id="iprev"><span>No image</span></div>
+        <div class="imgctl">
+          <label>Image path<input name="img" id="iimg" placeholder="assets/img/…"></label>
+          <label class="btn ghost sm filebtn">Upload image<input type="file" id="ifile" accept="image/jpeg,image/png,image/webp" hidden></label>
+          <small class="muted">JPG / PNG / WebP, up to 5 MB. Portrait photos (3:4) look best.</small>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="perr"></p>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="pcancel">Cancel</button><button class="btn primary" id="psave" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<!-- Kind dialog -->
+<dialog id="kdlg">
+  <form method="dialog" id="kform" class="dlg">
+    <h3 id="kttl">Add kind</h3>
+    <div class="grid2">
+      <label>Key <small>lowercase, never changes</small><input name="key" id="kkey" pattern="[a-z0-9\-]{1,30}" maxlength="30" required></label>
+      <label>Order<input name="sort" type="number" step="1" value="0"></label>
+      <label>English name<input name="en" maxlength="60" required></label>
+      <label>বাংলা নাম<input name="bn" maxlength="60"></label>
+      <label class="span2">Sizes <small>comma separated, e.g. S,M,L — or Free. Blank = default sizes</small><input name="sizes" maxlength="80"></label>
+    </div>
+    <p class="err" id="kerr"></p>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="kcancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>
