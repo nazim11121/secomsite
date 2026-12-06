@@ -124,7 +124,7 @@
     history.replaceState(null, '', '#p=' + st.cur.id); setShare(); loadReviews();
     $('#strip').innerHTML = '';
     st.list.forEach((p, j) => { const b = document.createElement('button'); b.className = j === st.idx ? 'on' : ''; b.innerHTML = pic(p); b.onclick = () => selectIdx(j); $('#strip').append(b); });
-    const on = $('#strip .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const on = $('#strip .on'); if (on) { const s_ = $('#strip'); s_.scrollLeft = on.offsetLeft - (s_.clientWidth - on.offsetWidth) / 2; }
     showProduct();
   }
   // ---------- share ----------
@@ -158,13 +158,35 @@
     a.innerHTML = (p.rc > 0 ? starRow(p.ra) + ' <b>' + p.ra.toFixed(1) + '</b> (' + p.rc + ') · ' : '☆ ') + esc(t('rev.jump'));
   }
   $('#revJump').onclick = e => { e.preventDefault(); $('#revH').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  let custs = null, sliderBound = false;
+  const hue = s => [...s].reduce((x, c) => x + c.charCodeAt(0), 0) * 37 % 360;
+  function bindSlider() {
+    if (sliderBound) return; sliderBound = true;
+    const tr = $('#revHome'), step = () => tr.clientWidth + parseFloat(getComputedStyle(tr).columnGap || 16);
+    $('#reviews .alb-btn.l').onclick = () => tr.scrollBy({ left: -step(), behavior: 'smooth' });
+    $('#reviews .alb-btn.r').onclick = () => tr.scrollBy({ left: step(), behavior: 'smooth' });
+    let down = false, sx = 0, sl = 0;
+    tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; tr.moved = false; sx = e.clientX; sl = tr.scrollLeft; });
+    addEventListener('pointermove', e => { if (!down) return; const d = e.clientX - sx; if (Math.abs(d) > 5) { tr.moved = true; tr.classList.add('drag'); } if (tr.moved) tr.scrollLeft = sl - d; });
+    addEventListener('pointerup', () => { down = false; tr.classList.remove('drag'); });
+  }
+  function avatar(name) {
+    const c = (custs || []).find(x => x.name && name.toLowerCase().startsWith(x.name.split(' ')[0].toLowerCase()) && name.toLowerCase().includes((x.name.split(' ')[1] || '?')[0].toLowerCase()));
+    return c && c.img ? '<img src="' + esc(c.img) + '" alt="" loading="lazy" draggable="false">' : '<span>' + esc(name.trim()[0] || '?') + '</span>';
+  }
   async function loadHomeReviews() {
-    const box = $('#revHome');
+    const box = $('#revHome'); if (!box) return;
     try {
-      const j = await (await fetch('api.php?action=reviews&id=0')).json();
-      box.innerHTML = j.reviews.length ? j.reviews.map(r => '<figure class="rev-card" data-pid="' + r.pid + '">' + starRow(r.rating) + '<blockquote>' + esc(r.body) + '</blockquote><figcaption><b>' + esc(r.name) + '</b> <small>' + esc(t('rev.on')) + ' ' + esc((st.lang === 'bn' && BN_NAMES[r.pname]) || r.pname) + '</small></figcaption></figure>').join('')
+      if (!custs) custs = await fetch('assets/img/customers/customers.json').then(r => r.json()).catch(() => []);
+      const j = await (await fetch('api?action=reviews&id=0')).json();
+      const d = j.dist || {}, n = j.count || 0;
+      $('#revSum').hidden = !n;
+      $('#revSum').innerHTML = n ? '<div class="sum-score"><b>' + j.avg.toFixed(1) + '</b>' + starRow(j.avg) + '<small>' + n + ' ' + esc(t('rev.count')) + '</small></div><div class="sum-bars">' +
+        [5, 4, 3, 2, 1].map(k => '<div><span>' + k + ' ★</span><i><u style="width:' + Math.round(100 * (d[k] || 0) / n) + '%"></u></i><em>' + (d[k] || 0) + '</em></div>').join('') + '</div>' : '';
+      box.innerHTML = j.reviews.length ? j.reviews.map(r => '<figure class="rev-card" data-pid="' + r.pid + '"><div class="rev-top"><div class="rev-av" style="--h:' + hue(r.name) + '">' + avatar(r.name) + '</div><div><b>' + esc(r.name) + '</b><small>' + esc(t('rev.on')) + ' ' + esc((st.lang === 'bn' && BN_NAMES[r.pname]) || r.pname) + '</small></div></div>' + starRow(r.rating) + '<blockquote>' + esc(r.body) + '</blockquote></figure>').join('')
         : '<p class="muted">' + esc(t('rev.homenone')) + '</p>';
-      $$('#revHome [data-pid]').forEach(f => f.onclick = () => { const p = st.products.find(x => x.id == f.dataset.pid); if (p) openStudio(p); });
+      $$('#revHome [data-pid]').forEach(f => f.onclick = () => { if (box.moved) { box.moved = false; return; } const p = st.products.find(x => x.id == f.dataset.pid); if (p) openStudio(p); });
+      bindSlider();
     } catch (e) { }
   }
   let rating = 0;
@@ -172,7 +194,7 @@
   async function loadReviews() {
     const id = st.cur.id; $('#revList').innerHTML = ''; $('#revSum').textContent = '';
     try {
-      const j = await (await fetch('api.php?action=reviews&id=' + id)).json();
+      const j = await (await fetch('api?action=reviews&id=' + id)).json();
       if (!st.cur || st.cur.id !== id) return;
       const p = st.products.find(x => x.id === id); if (p) { p.rc = j.count; p.ra = j.avg; setJump(); }
       $('#revSum').innerHTML = j.count ? starRow(j.avg) + ' <b>' + j.avg.toFixed(1) + '</b> · ' + esc(j.count === 1 ? t('rev.count1') : t('rev.count', { n: j.count })) : '';
@@ -186,7 +208,7 @@
     if (!rating) { err.textContent = t('rev.pick'); return; }
     const f = Object.fromEntries(new FormData(e.target));
     try {
-      const r = await fetch('api.php?action=review', { method: 'POST', body: JSON.stringify({ id: st.cur.id, rating, name: f.name, body: f.body }) }); const j = await r.json();
+      const r = await fetch('api?action=review', { method: 'POST', body: JSON.stringify({ id: st.cur.id, rating, name: f.name, body: f.body }) }); const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       e.target.reset(); rating = 0; $$('#starsIn button').forEach(x => x.classList.remove('on')); toast(t('rev.thanks')); await loadReviews(); renderGrid(); loadHomeReviews();
     } catch (x) { err.textContent = x.message; }
@@ -251,7 +273,7 @@
     if (!st.face) return openCropper();
     setBusy(true); $('#tryErr').textContent = ''; $('#fallbackBtn').hidden = true;
     try {
-      const r = await fetch('tryon_swap.php', { method: 'POST', body: JSON.stringify({ id: st.cur.id, face: st.face }) });
+      const r = await fetch('api?action=tryon', { method: 'POST', body: JSON.stringify({ id: st.cur.id, face: st.face }) });
       const j = await r.json().catch(() => ({ error: 'Unexpected response from the server.' }));
       if (!r.ok || !j.image) throw new Error(j.error || '');
       showResult(j.image);
@@ -285,7 +307,7 @@
   $('#coForm').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); $('#coErr').textContent = '';
     try {
-      const r = await fetch('api.php?action=order', { method: 'POST', body: JSON.stringify({ ...f, items: st.cart }) }); const j = await r.json();
+      const r = await fetch('api?action=order', { method: 'POST', body: JSON.stringify({ ...f, items: st.cart }) }); const j = await r.json();
       if (!r.ok) throw new Error(j.error);
       st.cart = []; saveCart(); close($('#checkout')); e.target.reset(); toast(t('toast.order', { n: j.order, total: money(j.total) }));
     } catch (err) { $('#coErr').textContent = err.message; }
@@ -351,9 +373,10 @@
   // ---------- boot ----------
   applyLang();
   (async () => {
-    try { st.products = await (await fetch('api.php?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
+    try { st.products = await (await fetch('api?action=products')).json(); if (!Array.isArray(st.products)) throw 0; }
     catch (e) { $('#grid').innerHTML = '<p class="empty">' + esc(t('empty.load')) + '</p>'; return; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
   })();
 })();
+

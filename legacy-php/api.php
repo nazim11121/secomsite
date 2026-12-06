@@ -30,9 +30,12 @@ try {
     } elseif ($action === 'reviews') {
         $id = (int)($_GET['id'] ?? 0);
         if ($id === 0) { // latest reviews across the store (home page)
-            $list = $pdo->query('SELECT r.name,r.rating,r.body,r.created,r.product_id pid,p.name pname FROM reviews r JOIN products p ON p.id=r.product_id ORDER BY r.id DESC LIMIT 6')->fetchAll();
+            $list = $pdo->query('SELECT r.name,r.rating,r.body,r.created,r.product_id pid,p.name pname FROM reviews r JOIN products p ON p.id=r.product_id ORDER BY r.id DESC LIMIT 12')->fetchAll();
+            $dist = array_fill(1, 5, 0);
+            foreach ($pdo->query('SELECT rating,COUNT(*) c FROM reviews GROUP BY rating')->fetchAll() as $d) if (isset($dist[(int)$d['rating']])) $dist[(int)$d['rating']] = (int)$d['c'];
+            $n = array_sum($dist); $avg = $n ? round(array_sum(array_map(fn($k) => $k * $dist[$k], array_keys($dist))) / $n, 1) : 0;
             foreach ($list as &$x) { $x['rating'] = (int)$x['rating']; $x['pid'] = (int)$x['pid']; }
-            echo json_encode(['reviews' => $list]); exit;
+            echo json_encode(['reviews' => $list, 'count' => $n, 'avg' => $avg, 'dist' => $dist]); exit;
         }
         $st = $pdo->prepare('SELECT name,rating,body,created FROM reviews WHERE product_id=? ORDER BY id DESC LIMIT 50');
         $st->execute([$id]);

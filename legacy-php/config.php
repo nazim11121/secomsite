@@ -31,5 +31,12 @@ function db(): PDO {
         $st = $pdo->prepare('INSERT INTO products (name,gender,type,price,c1,c2,pattern,tag,img) VALUES (?,?,?,?,?,?,?,?,?)');
         foreach ($rows as $r) $st->execute($r);
     }
+    // demo reviews on a fresh/empty reviews table (reviews_seed.php)
+    if ((int)$pdo->query('SELECT COUNT(*) FROM reviews')->fetchColumn() === 0) {
+        $ids = $pdo->query('SELECT name,id FROM products')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $seed = require __DIR__ . '/reviews_seed.php';
+        $ins = $pdo->prepare('INSERT INTO reviews (product_id,name,rating,body,created) VALUES (?,?,?,?,NOW() - INTERVAL ? DAY)');
+        foreach ($seed as $i => $r) if (isset($ids[$r[1]])) $ins->execute([$ids[$r[1]], $r[0], $r[2], $r[3], count($seed) - $i]);
+    }
     return $pdo;
 }

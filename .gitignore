@@ -1,3 +1,7 @@
-secrets.php
+data/vestia.db
+data/orders.txt
 .env
-
+secrets.php
+legacy-php/secrets.php
+node_modules
+.vercel

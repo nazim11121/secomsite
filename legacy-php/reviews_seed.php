@@ -1,0 +1,25 @@
+<?php
+// DEMO DATA: fictional reviews (name, product name, rating, text). Seeded only when the reviews table is empty.
+return [
+ ['Anika Rahman','Coral Red Banarasi Saree',5,'The colour is even richer in person. Wore it to a wedding and got compliments all night.'],
+ ['Sadia Islam','Coral Red Banarasi Saree',4,'Beautiful zari work and a soft drape. Delivery took a day longer than expected.'],
+ ['Nusrat Jahan','Aqua Embroidered Three-Piece',5,'Lovely fabric, true to size and the embroidery is neat. Perfect for Eid.'],
+ ['Farhana Akter','Ivory Chikankari Three-Piece',5,'Very comfortable in summer heat. The chikankari looks handmade and delicate.'],
+ ['Tasnim Khan','Rust Embroidered Three-Piece',4,'Great colour and fit. The dupatta is a bit long but that is easy to adjust.'],
+ ['Mim Chowdhury','Royal Blue Sequin Three-Piece',5,'Sparkles under the lights without feeling heavy. Worth every taka.'],
+ ['Rafia Sultana','Teal Printed Anarkali Three-Piece',4,'Flowy and elegant. Fabric is light, ironing is recommended before wearing.'],
+ ['Lamia Haque','Mustard Button Midi Dress',5,'Flattering cut and the mustard shade is gorgeous. Pockets would make it perfect.'],
+ ['Tanvir Ahmed','White Giraffe Graphic Tee',5,'Soft cotton, print has survived multiple washes. Fits exactly as the size chart says.'],
+ ['Rakib Hasan','Black Layer Print Tee',4,'Good quality for the price. Slightly snug on the shoulders, size up if in doubt.'],
+ ['Imran Hossain','Navy Bangla Typography Tee',5,'Love the Bangla typography, gets noticed everywhere. Colour has not faded.'],
+ ['Shakil Mahmud','Blue Wave Print Shirt',4,'Stylish pattern and breathable fabric. Good for casual outings.'],
+ ['Arif Chowdhury','White Formal Shirt',5,'Crisp, well stitched, and stays wrinkle-free through a full office day.'],
+ ['Mahin Alam','Classic White Shirt',5,'A wardrobe staple. Collar holds its shape after washing.'],
+ ['Zubayer Karim','Grey Festive Panjabi',5,'Elegant for Eid, comfortable all day. Stitching is clean and the fit is great.'],
+ ['Nafis Iqbal','Teal Embroidered Panjabi',4,'The embroidery stands out. Sleeves ran a touch long for me.'],
+ ['Sabbir Rahman','Plum Embroidered Panjabi Set',5,'Rich colour, premium feel. The pajama fabric matches the quality of the panjabi.'],
+ ['Mou Akter','Blush Tulle Party Frock',5,'My daughter refused to take it off after the party. Soft lining, no itching.'],
+ ['Shuvo Das','Purple Sequin Tiered Frock',4,'Sparkly and well made. Sequins are firmly stitched, safe for kids.'],
+ ['Rumana Begum','Boys Striped Tee & Shorts',5,'Great set for my son, cotton is soft and washes well. Will buy another colour.'],
+ ['Priya Saha','Toddler White Tee & Denim Shorts',4,'Adorable and comfortable. Denim is soft enough for a toddler.'],
+];

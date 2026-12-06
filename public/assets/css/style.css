@@ -165,7 +165,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
 .btn:disabled{opacity:.6;cursor:wait}
 .strip button{padding:0;overflow:hidden}.strip img,.strip .ph{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.strip .ph span{font-size:.6rem}.strip .ph small{display:none}
 .lt{padding:0;overflow:hidden}.lt img,.lt .ph{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.lt .ph span{font-size:.55rem}.lt .ph small{display:none}
-@media(max-width:860px){.hero-tiles{max-width:340px}.studio-stage{min-height:0}.photo-frame .big{max-height:70vh}}
+@media(min-width:861px){.studio-stage{min-height:min(640px,calc(100vh - 34px))}.photo-frame{position:absolute;inset:0}.photo-frame .big{max-height:none;object-position:50% 8%}.photo-frame .ph.big{height:100%;min-height:0}}
+@media(max-width:860px){.hero-tiles{max-width:340px}.studio-stage{min-height:0}.photo-frame .big{max-height:70vh;height:auto;object-position:50% 8%}.modal{padding:8px}.studio-box{border-radius:18px;max-height:calc(100dvh - 16px)}.nav-arrow{width:36px;height:36px}.rev-form input,.rev-form textarea{font-size:16px}}
+@media(max-width:520px){.studio-panel{padding:16px}.studio-panel h2{font-size:1.5rem}.share{gap:6px}}
 a.btn{text-decoration:none;color:inherit}a.btn.primary{color:#fff}
 .ph{position:relative}.ph span,.ph small{position:static;background:none;padding:0;backdrop-filter:none;text-transform:none;color:inherit}
 .ph span{color:var(--ink);font:700 1.05rem Georgia,serif}.ph small{text-transform:uppercase;font-size:.7rem;letter-spacing:.06em}
@@ -193,7 +195,6 @@ html[lang=bn] .logo{font-family:Georgia,serif;letter-spacing:.08em}
 /* ---- search / reviews / social ---- */
 footer{padding-right:clamp(72px,8vw,96px)}
 .reviews{padding:clamp(32px,6vw,64px) clamp(16px,4vw,48px)}
-.rev-home{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
 .rev-card{margin:0;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;transition:transform .15s}
 .rev-card:hover{transform:translateY(-3px)}
 .rev-card blockquote{margin:8px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
@@ -239,3 +240,52 @@ footer{padding-right:clamp(72px,8vw,96px)}
   .hsearch.open{display:block}
 }
 @media(max-width:520px){.nav{gap:8px;padding-inline:10px}.nav .actions{gap:6px}.nav .icon{width:38px;height:38px}.logo{font-size:1.15rem}}
+
+/* ---- product modal sizing fix (laptop crop + mobile overflow) ---- */
+@media(min-width:861px){.studio-box{grid-template-rows:minmax(0,1fr);height:min(900px,calc(100vh - 32px))}.studio-panel{min-height:0}}
+@media(max-width:860px){.studio-box{grid-template-columns:minmax(0,1fr)}.studio-panel{min-width:0}.studio-panel .btn,.studio-panel input,.studio-panel textarea{max-width:100%;box-sizing:border-box}}
+
+
+/* ---- unified reviews: summary + draggable card slider ---- */
+.rev-sum{display:flex;gap:clamp(20px,5vw,56px);align-items:center;flex-wrap:wrap;margin:16px 0 22px}
+.sum-score{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sum-score b{font:700 clamp(2.6rem,7vw,3.6rem)/1 Georgia,serif}
+.sum-score small{color:var(--mut)}
+.sum-bars{flex:1;min-width:220px;max-width:420px;display:grid;gap:6px}
+.sum-bars div{display:grid;grid-template-columns:34px 1fr 28px;gap:10px;align-items:center;font-size:.8rem;color:var(--mut)}
+.sum-bars i{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.sum-bars u{display:block;height:100%;background:#ffb400;border-radius:99px}
+.sum-bars em{font-style:normal;text-align:right}
+.album-wrap{position:relative;margin-inline:calc(-1 * clamp(16px,4vw,48px))}
+.album-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-behavior:smooth;scroll-padding-inline:clamp(16px,4vw,48px);padding:6px clamp(16px,4vw,48px) 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.album-track::-webkit-scrollbar{display:none}
+.album-track.drag{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none;user-select:none}
+.album-track .rev-card{flex:0 0 clamp(250px,80vw,320px);scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.album-track .muted{padding:0}
+.rev-top{display:flex;align-items:center;gap:12px}
+.rev-top>div:last-child{display:flex;flex-direction:column;min-width:0}
+.rev-top small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rev-av{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h),70%,62%),hsl(calc(var(--h) + 50),70%,50%));box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--a)}
+.rev-av img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.rev-av span{color:#fff;font:700 1.2rem Georgia,serif}
+.alb-btn{position:absolute;top:50%;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(20,20,30,.72);color:#fff;font-size:1.5rem;line-height:1;transform:translateY(-50%)}
+.alb-btn.l{left:8px}.alb-btn.r{right:8px}
+@media(max-width:600px){.alb-btn{display:none}}
+.alb-view{position:relative;max-width:min(560px,100%);max-height:calc(100dvh - 32px);background:var(--bg);border-radius:20px;padding:16px;overflow:auto;text-align:center}
+.alb-view img{max-width:100%;border-radius:12px}
+
+/* align reviews with the other sections (1280px container) */
+.reviews{max-width:1280px;margin:auto;padding:40px clamp(16px,5vw,64px) 56px}
+.reviews h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.album-wrap{margin-inline:0}
+.album-track{padding-inline:0;scroll-padding-inline:0}
+
+/* exactly 3 full cards per view (2 on tablet, 1 on mobile) */
+.album-track{--per:3;--gap:16px;gap:var(--gap);scroll-snap-type:x mandatory}
+.album-track .rev-card{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per))}
+@media(max-width:900px){.album-track{--per:2}}
+@media(max-width:560px){.album-track{--per:1}.alb-btn{display:grid;place-items:center;width:34px;height:34px;font-size:1.3rem}}
+.album-track.drag{scroll-snap-type:none}
+.alb-btn{box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.alb-btn.l{left:-18px}.alb-btn.r{right:-18px}
+@media(max-width:560px){.alb-btn.l{left:-14px}.alb-btn.r{right:-14px}}
