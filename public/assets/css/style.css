@@ -247,7 +247,6 @@ footer{padding-right:clamp(72px,8vw,96px)}
 
 
 /* ---- unified reviews: summary + draggable card slider ---- */
-.rev-sum{display:flex;gap:clamp(20px,5vw,56px);align-items:center;flex-wrap:wrap;margin:16px 0 22px}
 .sum-score{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sum-score b{font:700 clamp(2.6rem,7vw,3.6rem)/1 Georgia,serif}
 .sum-score small{color:var(--mut)}
@@ -289,3 +288,9 @@ footer{padding-right:clamp(72px,8vw,96px)}
 .alb-btn{box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .alb-btn.l{left:-18px}.alb-btn.r{right:-18px}
 @media(max-width:560px){.alb-btn.l{left:-14px}.alb-btn.r{right:-14px}}
+
+/* try-on tuning */
+.tune{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.chk{display:flex;align-items:center;gap:10px;font-size:.88rem;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--a)}
+.tune h4{margin:12px 0 8px}
+.tune .swatches{flex-wrap:wrap}.tune .swatches button{width:32px;height:32px;cursor:pointer}

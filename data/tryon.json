@@ -1,0 +1,205 @@
+{
+ "saree-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 3.18,
+  "dist": 0.017
+ },
+ "threepiece-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.72,
+  "dist": 0.023
+ },
+ "threepiece-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.51,
+  "dist": 0.012
+ },
+ "threepiece-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.31,
+  "dist": 0.02
+ },
+ "threepiece-4.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.61,
+  "dist": 0.018
+ },
+ "threepiece-5.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.55,
+  "dist": 0.042
+ },
+ "tshirt-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 3.47,
+  "dist": 0.036
+ },
+ "tshirt-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.65,
+  "dist": 0.026
+ },
+ "tshirt-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 3.98,
+  "dist": 0.03
+ },
+ "tshirt-4.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.69,
+  "dist": 0.007
+ },
+ "tshirt-5.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 3.58,
+  "dist": 0.014
+ },
+ "tshirt-7.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.38,
+  "dist": 0.04
+ },
+ "shirt-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.03,
+  "dist": 0.013
+ },
+ "shirt-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.82,
+  "dist": 0.041
+ },
+ "shirt-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.81,
+  "dist": 0.021
+ },
+ "shirt-4.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 3.03,
+  "dist": 0.047
+ },
+ "panjabi-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.21,
+  "dist": 0.015
+ },
+ "panjabi-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.98,
+  "dist": 0.017
+ },
+ "panjabi-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.01,
+  "dist": 0.016
+ },
+ "panjabi-4.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.91,
+  "dist": 0.037
+ },
+ "panjabi-5.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.61,
+  "dist": 0.037
+ },
+ "frock-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.62,
+  "dist": 0.053
+ },
+ "frock-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.78,
+  "dist": 0.045
+ },
+ "frock-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.51,
+  "dist": 0.035
+ },
+ "kids-tshirt-1.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.67,
+  "dist": 0.009
+ },
+ "kids-tshirt-2.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 0.58,
+  "dist": 0.023
+ },
+ "kids-tshirt-3.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.93,
+  "dist": 0.012
+ },
+ "kids-tshirt-4.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 2.19,
+  "dist": 0.045
+ },
+ "kids-tshirt-5.jpg": {
+  "ok": true,
+  "cloth": true,
+  "skin": true,
+  "face": 1.73,
+  "dist": 0.023
+ }
+}

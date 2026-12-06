@@ -102,12 +102,13 @@
 
   // ---------- product view + try-on ----------
   function openStudio(p) { st.list = st.products.filter(x => x.gender === p.gender); open($('#studio')); selectIdx(st.list.findIndex(x => x.id === p.id)); }
+  function setFb(show) { const b = $('#fallbackBtn'); b.textContent = t('fallback'); b.hidden = !show; }
   function showProduct() {
     st.result = null; st.tried = false; $('#photoFrame').innerHTML = pic(st.cur, 'big');
-    ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = true);
+    ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = true); $('#tuneBox').hidden = true;
     $('#tryBtn').hidden = !st.cur.img || !st.cur.head;
     $('#tryErr').textContent = st.cur.img && !st.cur.head ? t('err.nohead') : '';
-    $('#tryBtn').textContent = t('try'); $('#fallbackBtn').hidden = true;
+    $('#tryBtn').textContent = t('try'); setFb(false);
   }
   function fillStudioText() {
     $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
@@ -271,15 +272,45 @@
   async function runTryOn() {
     if (st.busy) return;
     if (!st.face) return openCropper();
-    setBusy(true); $('#tryErr').textContent = ''; $('#fallbackBtn').hidden = true;
+    setBusy(true); $('#tryErr').textContent = '';
     try {
       const r = await fetch('api?action=tryon', { method: 'POST', body: JSON.stringify({ id: st.cur.id, face: st.face }) });
       const j = await r.json().catch(() => ({ error: 'Unexpected response from the server.' }));
       if (!r.ok || !j.image) throw new Error(j.error || '');
-      showResult(j.image);
-    } catch (e) { $('#tryErr').textContent = errMsg(e.message); $('#fallbackBtn').hidden = !st.cur.head; }
+      st.mode = 'ai'; st.ai = j.image; showResult(j.image); if (st.cur.local) showTune();
+    } catch (e) { $('#tryErr').textContent = errMsg(e.message); setFb(!!st.cur.head); }
     setBusy(false);
   }
+  // Full-face on-device try-on (products with a segmentation mask): face replaced, skin tone matched, garment colour
+  const CL = [{ k: 'orig', c: null, css: 'linear-gradient(135deg,#fff 50%,#bbb 50%)' }, { k: 'red', c: [0, .72, .42, .85], css: '#d63a3a' }, { k: 'blue', c: [220, .65, .42, .85], css: '#3b63d6' },
+    { k: 'green', c: [140, .5, .34, .85], css: '#2f9d57' }, { k: 'pink', c: [335, .7, .62, .85], css: '#ee6fa0' }, { k: 'yellow', c: [48, .9, .55, .85], css: '#f2c230' },
+    { k: 'black', c: [0, .04, .13, .5], css: '#17171c' }, { k: 'white', c: [0, .03, .9, .5], css: '#f5f5f5' }];
+  st.cl = 0;
+  const drawSw = () => { $('#clSw').innerHTML = CL.map((c, i) => '<button type="button" data-i="' + i + '" title="' + esc(t('cl.' + c.k)) + '" aria-label="' + esc(t('cl.' + c.k)) + '" style="background:' + c.css + '"></button>').join(''); syncSw(); };
+  const syncSw = () => $$('#clSw button').forEach(b => b.classList.toggle('on', +b.dataset.i === st.cl));
+  function showTune() { $('#tuneBox').hidden = false; $('#tuneCl').hidden = !st.cur.cloth; drawSw(); }
+  async function retune() { // re-apply skin tone / garment colour on top of the AI result (face untouched)
+    if (st.mode !== 'ai' || !st.ai) return runFull(false);
+    if (st.busy) return;
+    try {
+      const VT = window.VT || (await import('./tryon-local.js'), window.VT);
+      showResult(await VT.render(st.cur, st.face, { skin: $('#tuneSkin').checked, cloth: CL[st.cl].c, base: st.ai, noFace: true })); showTune();
+    } catch (e) { console.error(e); $('#tryErr').textContent = t('err.prefail'); }
+  }
+  async function runFull(first) {
+    if (st.busy) return;
+    if (!st.face) return openCropper();
+    if (first) setBusy(true);
+    $('#tryErr').textContent = '';
+    try {
+      const VT = window.VT || (await import('./tryon-local.js'), window.VT);
+      st.mode = 'full'; showResult(await VT.render(st.cur, st.face, { skin: $('#tuneSkin').checked, cloth: CL[st.cl].c }));
+      showTune();
+    } catch (e) { console.error(e); $('#tryErr').textContent = t('err.prefail'); }
+    setBusy(false);
+  }
+  $('#clSw').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.cl = +b.dataset.i; syncSw(); retune(); };
+  $('#tuneSkin').onchange = () => retune();
   $('#tryBtn').onclick = runTryOn;
   $('#fallbackBtn').onclick = runLocal;
   $('#stBack').onclick = showProduct;
@@ -367,7 +398,7 @@
     o.drawImage(img, (ox - w / 2 + 150 - BOX.x) * k, (oy - h / 2 + 180 - BOX.y) * k, w * k, h * k);
     st.face = out.toDataURL('image/jpeg', .88); try { sessionStorage.setItem('face', st.face); } catch (e) { }
     stopCam(); close($('#cropper'));
-    if (!$('#studio').hidden) runTryOn();
+    if (!$('#studio').hidden) $('#tryBtn').onclick();
   };
 
   // ---------- boot ----------

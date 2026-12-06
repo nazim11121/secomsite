@@ -9,7 +9,8 @@ Open http://localhost:3000
 - `public/` static site (index.html, assets). `lib.js` is the API (`/api?action=products|reviews|review|order|tryon`). `server.js` is the local server, `api/index.js` the Vercel entry.
 - **Products & reviews:** SQLite via Node's built-in `node:sqlite`. DB `data/vestia.db` is auto-built from `data/catalog.json` and `data/reviews_seed.json` (demo reviews, fictional names) on first run.
 - **Orders:** appended as one JSON object per line to `data/orders.txt` (JSON Lines). Prices are taken from the DB, never the client. Contains customer details, so it is git-ignored and not under `public/`.
-- **Try-on:** face is sent to the free Hugging Face Space `tonyassi/face-swap`. Env vars: `HF_TOKEN`, `SWAP_SPACE`, `TRYON_LIMIT` (per IP per hour, default 8).
+- **Full-face try-on (on-device, no AI service):** for the 29 products whose model face is clearly visible (`data/tryon.json`), the customer's face REPLACES the model's whole face; the visible body skin is re-toned to the customer's skin colour (optional checkbox) and the garment colour can be changed. Uses pre-built segmentation masks in `public/assets/img/masks/` (MediaPipe selfie_multiclass, Apache-2.0) built once by `node tools/build-masks.js` (needs `npm i --no-save puppeteer-core`, internet, server running). Renderer: `public/assets/js/tryon-local.js`. Nothing leaves the device.
+- **AI blend (fallback for products without a mask):** face is sent to the free Hugging Face Space `tonyassi/face-swap`. Env vars: `HF_TOKEN`, `SWAP_SPACE`, `TRYON_LIMIT` (per IP per hour, default 8).
 - Customer avatars for review cards: `public/assets/img/customers/customers.json`.
 
 ## Vercel

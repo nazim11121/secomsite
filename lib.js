@@ -52,10 +52,10 @@ async function handle(req, res) {
   try {
     const d = db();
     if (action === 'products' && req.method === 'GET') {
-      const heads = readJson('heads.json');
+      const heads = readJson('heads.json'), tryon = readJson('tryon.json');
       const rows = d.prepare(`SELECT p.*, COALESCE(r.c,0) rc, COALESCE(r.a,0) ra FROM products p
         LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id ORDER BY p.id`).all();
-      return send(200, rows.map(r => ({ ...r, head: heads[path.basename(r.img)] ?? null })));
+      return send(200, rows.map(r => { const k = path.basename(r.img), t = tryon[k]; return { ...r, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; }));
     }
     if (action === 'reviews' && req.method === 'GET') {
       const id = +url.searchParams.get('id') || 0;
