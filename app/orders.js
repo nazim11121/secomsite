@@ -22,7 +22,7 @@ export function ordersResponse(request, lang = 'en') {
   const item = p ? '<div class="od-item"><a class="od-pic" href="' + pre + '/p/' + p.id + '">' + (p.img ? '<img ' + imgAttrs(p.img, '96px', [256]) + ' alt="' + esc(name) + '">' : '') + '</a><div class="od-info"><h3><a href="' + pre + '/p/' + p.id + '">' + esc(name) + '</a></h3><p>' + esc((GN[lang][p.gender] || p.gender) + ' · ' + (tRow ? (bn && tRow.bn ? tRow.bn : tRow.en) : p.type)) + (size ? ' · ' + t.size + ': ' + esc(size) : '') + ' · ' + t.qty + ': 1</p></div><b class="od-price">$' + Math.round(p.price) + '</b></div>' : '';
   const body = '<section class="od-wrap">' +
     '<div id="odGuest" hidden><h1>' + t.guestH + '</h1><p class="od-sub">' + t.guestP + '</p><button type="button" class="btn primary" id="odLogin">' + t.login + '</button></div>' +
-    '<div id="odUser" hidden><p class="eyebrow" id="odHi" data-hi="' + esc(t.hi) + '"></p><h1>' + t.h + '</h1><p class="od-demo">' + esc(t.demo) + '</p>' +
+    '<div id="odUser" hidden><p class="eyebrow" id="odHi" data-hi="' + esc(t.hi) + '"></p><h1>' + t.h + '</h1>' +
     (p ? '<article class="od-card"><header><div><span class="od-no">' + t.order + ' <b id="odNo">#</b></span><span class="od-date">' + t.placed + ' <span id="odDate"></span></span></div><span class="od-badge">' + esc(t.steps[2]) + '</span></header>' +
       '<ol class="od-steps">' + stepsHtml + '</ol><p class="od-est">' + esc(t.est) + '</p>' + item +
       '<footer><div class="od-total">' + t.total + ' <b>$' + Math.round(p.price) + '</b></div><div class="od-btns"><a class="btn primary" href="/track">' + t.track + '</a><a class="btn ghost" href="' + pre + '/p/' + p.id + '">' + t.view + '</a></div></footer></article>' : '') +
