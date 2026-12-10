@@ -18,7 +18,8 @@ function db() {
     CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, name TEXT, rating INTEGER, body TEXT, created TEXT DEFAULT (datetime('now')));
     CREATE INDEX IF NOT EXISTS rv_p ON reviews(product_id);
     CREATE TABLE IF NOT EXISTS types (key TEXT PRIMARY KEY, en TEXT NOT NULL, bn TEXT DEFAULT '', sizes TEXT DEFAULT '', sort INTEGER DEFAULT 0);
-    CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, text_bn TEXT DEFAULT '', active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0);`);
+    CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, text_bn TEXT DEFAULT '', active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, name TEXT, phone TEXT, email TEXT, order_no TEXT, message TEXT, status TEXT DEFAULT 'new', created TEXT DEFAULT (datetime('now')));`);
   // migration: admin-managed columns
   const cols = _db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
   const migrated = !cols.includes('name_bn');
@@ -130,6 +131,17 @@ async function handle(req, res) {
       const list = d.prepare('SELECT name,rating,body,created FROM reviews WHERE product_id=? ORDER BY id DESC LIMIT 50').all(id);
       const s = d.prepare('SELECT COUNT(*) c, COALESCE(ROUND(AVG(rating),1),0) a FROM reviews WHERE product_id=?').get(id);
       return send(200, { reviews: list, count: s.c, avg: s.a });
+    }
+    if (action === 'contact' && req.method === 'POST') { // complaint / support request from the Contact page
+      const i = await readBody(req, 2e4), kind = ['complaint', 'support', 'other'].includes(i.kind) ? i.kind : 'support', name = clean(i.name, 80), phone = String(i.phone || '').replace(/D/g, ''), email = clean(i.email, 120), order_no = clean(i.order_no, 40), message = clean(i.message, 2000);
+      if (clean(i.website, 50)) return send(200, { ok: true }); // honeypot: bots fill this hidden field
+      if (!name) return send(422, { error: 'name' });
+      if (phone.length !== 11) return send(422, { error: 'phone' });
+      if (email && !/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) return send(422, { error: 'email' });
+      if (message.length < 10) return send(422, { error: 'message' });
+      if (limited('ct' + ip, 5, 3600e3)) return send(429, { error: 'limit' });
+      const r = d.prepare('INSERT INTO tickets (kind,name,phone,email,order_no,message) VALUES (?,?,?,?,?,?)').run(kind, name, phone, email, order_no, message);
+      return send(200, { ok: true, ref: 'T-' + (1000 + Number(r.lastInsertRowid)) });
     }
     if (action === 'review' && req.method === 'POST') {
       const i = await readBody(req), pid = +i.id || 0, rate = +i.rating || 0, name = clean(i.name, 60), body = clean(i.body, 800);

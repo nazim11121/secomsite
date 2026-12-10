@@ -25,3 +25,6 @@
 .od-total b{font-size:1.2rem;margin-left:6px}.od-btns{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:520px){.od-card header{flex-direction:column}.od-steps li{font-size:.7rem}.od-card footer{flex-direction:column;align-items:stretch}.od-btns .btn{flex:1;text-align:center}}
 @media(prefers-reduced-motion:reduce){.od-card,.od-steps li.now i{animation:none}}
+#odGuest{text-align:center;padding:clamp(20px,6vw,56px) 0}
+#odGuest .od-sub{margin:0 0 28px}
+#odGuest .btn{min-width:160px}

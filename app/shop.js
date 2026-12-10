@@ -65,7 +65,7 @@ export function shopPage(o) {
     })
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
-    .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (lang === 'bn' ? '/bn' : '/') + '"');
+    .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"').replace('href="/contact"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/contact"').replace('href="/orders"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/orders"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (lang === 'bn' ? '/bn' : '/') + '"');
   if (o.headHtml) {
     html = html.replace('<h1 data-i18n-html="hero.h1">', () => '<p class="h1" data-i18n-html="hero.h1">').replace('first.</h1>', () => 'first.</p>')
       .replace('<h2 data-i18n="shop.title">The collection</h2>', () => o.headHtml);
@@ -104,7 +104,7 @@ export function contentPage(o) {
     .replace('<main id="top">', () => '<main id="top" hidden style="display:none">')
     .replace('</main>', () => '</main>\n<main class="page ' + (o.mainClass || '') + '">' + o.body + '</main>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
-    .replace('href="/about"', () => 'href="' + pre + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (bn ? '/bn' : '/') + '"')
+    .replace('href="/about"', () => 'href="' + pre + '/about"').replace('href="/contact"', () => 'href="' + pre + '/contact"').replace('href="/orders"', () => 'href="' + pre + '/orders"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (bn ? '/bn' : '/') + '"')
     .replace('</body>', () => guard + (o.scripts || '') + '</body>');
   html = applyHead(html, { origin: o.origin, path: o.path, title: o.title, desc: o.desc, image: o.image, lang, alt: o.alt, type: o.type || 'website', noindex: o.noindex });
   const links = (o.links || []).map((h) => '<link rel="stylesheet" href="' + h + '">').join('');
