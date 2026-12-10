@@ -54,5 +54,3 @@ main#top,body{overflow-x:clip}
 .lead{margin-bottom:20px}
 .hero-chips{margin-top:10px}
 .marquee{margin:clamp(14px,2.6vw,26px) 0 clamp(14px,2.6vw,26px)}
-/* collection section: less space above and below */
-.shop{padding-top:clamp(24px,3.5vw,40px);padding-bottom:24px}
