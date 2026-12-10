@@ -104,7 +104,7 @@
     onLang(paintFilters); paintFilters();
     // footer department links filter in place (no page change), exactly like the top menu; real hrefs stay for search engines
     on($('#seoLinks'), 'click', e => {
-      const a = e.target.closest('a'); if (!a) return; const m = (a.getAttribute('href') || '').match(/^[/](women|men|kids)(?:[/]([a-z0-9_-]+))?$/); if (!m) return;
+      const a = e.target.closest('a'); if (!a) return; const m = (a.getAttribute('href') || '').match(/^[/](?:bn[/])?(women|men|kids)(?:[/]([a-z0-9_-]+))?$/); if (!m) return;
       e.preventDefault(); const pb = $('#pills button[data-g="' + m[1] + '"]'); if (pb) pb.click(); F.kind = m[2] && kinds.includes(m[2]) ? m[2] : ''; applyFilter();
       $('#shop').scrollIntoView({ behavior: 'smooth' });
     });

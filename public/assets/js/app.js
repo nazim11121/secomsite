@@ -43,7 +43,7 @@
   const oimg = (src, w) => '/_next/image?url=' + encodeURIComponent('/' + src) + '&w=' + w + '&q=75';
   const imgSet = (src, big) => { const ws = big ? [640, 828, 1080] : [384, 640]; return 'src="' + oimg(src, big ? 828 : 384) + '" srcset="' + ws.map(w => oimg(src, w) + ' ' + w + 'w').join(', ') + '" sizes="' + (big ? '(max-width:860px) 100vw, 480px' : '(max-width:520px) 50vw, 300px') + '" ' + `onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/${src}'"`; };
   const pic = (p, cls = '') => p.img
-    ? '<img class="' + cls + '" ' + imgSet(p.img, cls === 'big') + ' alt="' + esc(pname(p)) + '" loading="lazy">'
+    ? '<img class="' + cls + '" ' + imgSet(p.img, cls === 'big') + ' alt="' + esc(pname(p) + ' – ' + tname(p.type)) + '" loading="lazy">'
     : '<div class="ph ' + cls + '"><span>' + esc(tname(p.type)) + '</span><small>' + esc(t('ph.soon')) + '</small></div>';
   // map the server's English error messages to the current language
   function errMsg(m) {
@@ -58,7 +58,7 @@
   // ---------- catalog ----------
   const firstOf = g => st.products.find(p => p.gender === g && p.img) || st.products.find(p => p.gender === g);
   function renderHome() {
-    $('#heroTiles').innerHTML = ['women', 'men', 'kids'].map(g => { const p = firstOf(g); return '<a class="tile" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + gname(g) + '</span></a>'; }).join('');
+    $('#heroTiles').innerHTML = ['women', 'men', 'kids'].map(g => { const p = firstOf(g); return '<a class="tile" href="#shop" data-g="' + g + '">' + pic(p).replace('loading="lazy"', 'loading="eager"') + '<span>' + gname(g) + '</span></a>'; }).join('');
     $('#cats').innerHTML = ['women', 'men', 'kids'].map(g => { const p = st.products.filter(x => x.gender === g)[1] || firstOf(g); return '<a class="cat" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + gname(g) + '</span></a>'; }).join('');
     $$('#heroTiles a[data-g], #cats a[data-g]').forEach(a => a.onclick = () => setGender(a.dataset.g));
   }
