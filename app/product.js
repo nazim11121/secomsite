@@ -52,6 +52,7 @@ export function productResponse(request, id, lang = 'en') {
 ${meta}
 <link rel="stylesheet" href="/assets/css/style.css">
 <script>(function(){var d=document.documentElement,t=localStorage.getItem('theme');d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');${bn ? 'try{localStorage.setItem("lang","bn")}catch(e){}' : ''}})();</script>
+<link rel="stylesheet" href="/assets/css/logo.css">
 <style>${CSS}</style>
 <script type="application/ld+json">${JSON.stringify([ld, bc]).split('<').join('\\u003c')}</script>
 </head><body>
