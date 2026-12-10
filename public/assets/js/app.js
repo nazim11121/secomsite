@@ -63,7 +63,8 @@
     const q = st.q;
     let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) &&
       (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
-    if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : b.price - a.price);
+    if (st.pass) l = l.filter(st.pass);
+    if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : st.sort === 'hi' ? b.price - a.price : st.sort === 'new' ? b.id - a.id : (b.ra - a.ra) || (b.rc - a.rc));
     const g = $('#grid'); g.innerHTML = '';
     if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
     l.forEach(p => g.append(mkCard(p)));
@@ -117,7 +118,7 @@
   function mkCard(p) {
     {
       const a = document.createElement('article'); a.className = 'card';
-      a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '</div>' +
+      a.innerHTML = '<div class="thumb">' + pic(p) + (p.tag ? '<i class="tag">' + esc(tag(p.tag)) + '</i>' : '') + '<button type="button" class="heart" data-id="' + p.id + '" aria-label="Wishlist">♡</button><button type="button" class="cmpb" data-id="' + p.id + '" aria-label="Compare">⇄</button></div>' +
         '<div class="meta"><div><h3>' + esc(pname(p)) + '</h3><span class="g">' + esc(gname(p.gender)) + ' · ' + esc(tname(p.type)) + '</span></div><b>' + money(p.price) + '</b></div>' +
         (p.rc > 0 ? '<div class="rate"><span class="stars" style="--r:' + p.ra + '"></span> ' + p.ra.toFixed(1) + ' <small>(' + p.rc + ')</small></div>' : '');
       a.onclick = () => openStudio(p); return a;
@@ -349,7 +350,7 @@
     return cv.toDataURL('image/jpeg', .9);
   }
   const showResult = src => {
-    st.result = src; st.tried = true; $('#photoFrame').innerHTML = '<img class="big" alt="" src="' + src + '">';
+    st.result = src; st.tried = true; document.dispatchEvent(new CustomEvent('vestia:look', { detail: { src, id: st.cur && st.cur.id } })); $('#photoFrame').innerHTML = '<img class="big" alt="" src="' + src + '">';
     ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = false);
     $('#tryBtn').textContent = t('again');
   };
@@ -496,6 +497,9 @@
     if (!$('#studio').hidden) $('#tryBtn').onclick();
   };
 
+  // small public API for assets/js/extras.js (wishlist, compare, quiz, filters ...)
+  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid, open, close, selectIdx };
+
   // ---------- boot ----------
   applyLang();
   (async () => {
@@ -510,6 +514,7 @@
     if (st.cfg.wa) { const w = $('#social .wa'); if (w) w.href = 'https://wa.me/' + st.cfg.wa; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
+    window.VESTIA.ready = true; document.dispatchEvent(new Event('vestia:ready'));
   })();
 })();
 

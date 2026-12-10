@@ -1,0 +1,16 @@
+/* VESTIA storefront extras (wishlist, compare, filters, quiz ...) */
+
+/* --- 1. wishlist --- */
+.wish-btn{position:relative}
+.wish-btn b{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--grad);color:#fff;font-size:.7rem;display:grid;place-items:center}
+.heart{position:absolute;right:10px;top:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#e11d48;font-size:1.2rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:transform .15s}
+.heart:hover{transform:scale(1.12)}
+.heart.on{background:#e11d48;color:#fff}
+.mheart{position:static;display:inline-grid;margin:0 0 0 10px;vertical-align:middle;width:36px;height:36px;box-shadow:none;border:1px solid var(--line);background:var(--bg2)}
+.mheart.on{background:#e11d48;border-color:#e11d48}
+#spPrice{display:inline-block}
+.wi{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wi img,.wi .ph{width:64px;height:80px;object-fit:cover;border-radius:10px}
+.wi-t{display:grid;gap:2px;font-size:.9rem}
+.wi-a{display:grid;gap:6px;justify-items:end}
+#wishItems{overflow:auto;flex:1}
