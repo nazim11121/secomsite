@@ -54,7 +54,7 @@ export function shopPage(o) {
   html = html
     .replace('<html lang="en">', () => '<html lang="' + lang + '">')
     .replace('<head>', () => '<head>' + (base ? '\n' + base : '') + (lang === 'bn' ? '\n<script>try{localStorage.setItem("lang","bn")}catch(e){}</script>' : ''))
-    .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + o.list.map((p) => card(p, lang, kinds)).join('') + '</div>')
+    .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + o.list.slice(0, 12).map((p) => card(p, lang, kinds)).join('') + (o.list.length > 12 ? '<noscript>' + o.list.slice(12).map((p) => card(p, lang, kinds)).join('') + '</noscript>' : '') + '</div>')
     .replace('<div class="hero-tiles" id="heroTiles"></div>', () => '<div class="hero-tiles" id="heroTiles">' + ['women', 'men', 'kids'].map((g, i) => {
       const hp = all.find((p) => p.gender === g && p.img); if (!hp) return '';
       return '<a class="tile" href="#shop" data-g="' + g + '"><img class="ld" ' + imgAttrs(hp.img, '(max-width:520px) 45vw, 260px', [384, 640]) + ' alt="' + esc(GN[lang][g] + ' – ' + (kinds[hp.type] || hp.type)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '><span>' + GN[lang][g] + '</span></a>';

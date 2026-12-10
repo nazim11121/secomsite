@@ -48,3 +48,5 @@
 .hero-chips{margin-top:14px;gap:6px}
 .hero-chips li{padding:5px 11px;font-size:.78rem}
 @media(max-width:860px){.hero{gap:14px}.hero-art{margin-top:0}}
+/* full-bleed backgrounds use 100vw, which is wider than the page when a classic scrollbar is shown: never let that create a horizontal scrollbar */
+main#top,body{overflow-x:clip}

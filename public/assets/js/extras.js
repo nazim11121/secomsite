@@ -87,9 +87,9 @@
       const dirty = F.kind || F.tag || F.saved || F.max < maxP; $('#fClear').hidden = !dirty;
       updateCount();
     }
-    function updateCount() { $('#fCount').textContent = X('fShow').replace('{n}', $$('#grid .card').length); }
+    function updateCount() { $('#fCount').textContent = X('fShow').replace('{n}', st.total != null ? st.total : $$('#grid .card').length); }
     function applyFilter() {
-      st.pass = p => (!F.kind || p.type === F.kind) && (!F.tag || p.tag === F.tag) && p.price <= F.max && (!F.saved || inWish(p.id));
+      st.pass = p => (!F.kind || p.type === F.kind) && (!F.tag || p.tag === F.tag) && p.price <= F.max && (!F.saved || inWish(p.id)); st.passV = (st.passV || 0) + 1;
       V.renderGrid(); paintFilters();
     }
     on($('#filters'), 'click', e => {

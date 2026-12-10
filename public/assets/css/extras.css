@@ -144,3 +144,4 @@ table.cmpt td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:t
 @media(max-width:480px){.sf-grid{grid-template-columns:1fr}.seo-links{grid-template-columns:1fr 1fr}.sf-col{grid-column:auto}}
 /* --- product description --- */
 .pdesc{color:var(--mut);font-size:.92rem;line-height:1.55;margin:8px 0 12px;white-space:pre-line}
+.more-box{display:flex;flex-direction:column;align-items:center;gap:12px;margin:30px 0 6px}.more-box:empty{display:none}.more-n{color:var(--mut);font-size:.9rem}.more-box .btn{min-width:200px}
