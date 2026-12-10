@@ -109,12 +109,12 @@
     const gList = () => (st.cur ? [st.cur.img, ...(st.cur.imgs || [])].filter(Boolean) : []);
     function paintGal() {
       const l = gList(), box = $('#pgal'); box.hidden = l.length < 2;
-      box.innerHTML = l.length < 2 ? '' : l.map((src, k) => '<button type="button" class="gt' + (k === gIdx ? ' on' : '') + '" data-k="' + k + '"><img src="/' + esc(src) + '" alt=""></button>').join('');
+      box.innerHTML = l.length < 2 ? '' : l.map((src, k) => '<button type="button" class="gt' + (k === gIdx ? ' on' : '') + '" data-k="' + k + '"><img src="' + V.oimg(src, 256) + '" alt=""></button>').join('');
     }
     function showGal(i) {
       const l = gList(); if (l.length < 2) return; gIdx = (i + l.length) % l.length;
       if (st.result) $('#stBack').click();
-      const im = $('#photoFrame img.big'); if (im) im.src = l[gIdx];
+      const im = $('#photoFrame img.big'); if (im) { im.removeAttribute('srcset'); im.src = V.oimg(l[gIdx], 828); }
       paintGal();
     }
     on($('#pgal'), 'click', e => { const b = e.target.closest('.gt'); if (b) showGal(+b.dataset.k); });
@@ -279,7 +279,7 @@
     function paintCmp() {
       $$('.cmpb').forEach(b => { const o = cmp.includes(+b.dataset.id); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
       const items = cmp.map(byId).filter(Boolean); $('#cmpBar').hidden = !items.length;
-      $('#cmpTh').innerHTML = items.map(p => '<img src="/' + esc(p.img) + '" alt="' + esc(pname(p)) + '">').join('');
+      $('#cmpTh').innerHTML = items.map(p => '<img src="' + V.oimg(p.img, 256) + '" alt="' + esc(pname(p)) + '">').join('');
       $('#cmpGo').textContent = X('cmp') + ' (' + items.length + ')'; $('#cmpClr').textContent = X('cmpClear');
     }
     function toggleCmp(id) {

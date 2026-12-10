@@ -1,6 +1,7 @@
 // GET /p/<id>  — a real, indexable page per product (server-rendered, with Open Graph + JSON-LD)
 import { htmlResponse } from '../../views';
 import { lib } from '../../server-lib';
+import { imgAttrs } from '../../img';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +49,7 @@ export async function GET(request, { params }) {
 <header class="nav"><a class="logo" href="/">VEST<span>IA</span></a><nav class="links"><a href="/women">Women</a><a href="/men">Men</a><a href="/kids">Kids</a><a href="/studio.html">Try-on Studio</a><a href="/track">Track order</a></nav></header>
 <main class="pp">
   <nav class="crumbs" aria-label="Breadcrumb" style="grid-column:1/-1;font-size:.85rem;color:var(--mut)"><a href="/">Home</a> › <a href="/${p.gender}">${esc(gender)}</a> › <a href="/${p.gender}/${esc(p.type)}">${esc(kind)}</a> › ${esc(p.name)}</nav>
-  <div class="pic">${img ? '<img src="/' + esc(p.img) + '" alt="' + esc(p.name) + '">' : ''}</div>
+  <div class="pic">${img ? '<img ' + imgAttrs(p.img, '(max-width:720px) 100vw, 480px', [640, 828, 1080]) + ' alt="' + esc(p.name) + '" fetchpriority="high">' : ''}</div>
   <div>
     <p class="eyebrow">${esc(gender)} · ${esc(kind)}</p>
     <h1>${esc(p.name)}</h1>${p.bn ? '<p class="muted">' + esc(p.bn) + '</p>' : ''}
@@ -59,7 +60,7 @@ export async function GET(request, { params }) {
       ${wa ? '<a class="btn wa wide" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + waText + '">💬 Order on WhatsApp</a>' : ''}
     </div>
   </div>
-  ${rel.length ? '<section class="rel"><h2>More in ' + esc(gender) + '</h2><div class="row">' + rel.map((r) => '<a href="/p/' + r.id + '"><img src="/' + esc(r.img) + '" alt="' + esc(r.name) + '" loading="lazy"><span>' + esc(r.name) + ' · $' + Math.round(r.price) + '</span></a>').join('') + '</div></section>' : ''}
+  ${rel.length ? '<section class="rel"><h2>More in ' + esc(gender) + '</h2><div class="row">' + rel.map((r) => '<a href="/p/' + r.id + '"><img ' + imgAttrs(r.img, '(max-width:520px) 45vw, 200px', [256, 384]) + ' alt="' + esc(r.name) + '" loading="lazy"><span>' + esc(r.name) + ' · $' + Math.round(r.price) + '</span></a>').join('') + '</div></section>' : ''}
 </main></body></html>`;
   return htmlResponse(html);
 }

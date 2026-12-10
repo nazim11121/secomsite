@@ -2,6 +2,7 @@
 // Real URLs with their own title, description, breadcrumbs and product links, so search engines can index each department.
 import { htmlResponse } from './views';
 import { lib } from './server-lib';
+import { imgAttrs } from './img';
 
 export const GENDERS = { women: 'Women', men: 'Men', kids: 'Kids' };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,7 +30,7 @@ export function categoryData(gender, typeKey) {
   return all.length ? { gender, kind: null, list: all, kinds } : null;
 }
 
-const card = (p) => '<article class="card"><a class="clink" href="/p/' + p.id + '"><div class="thumb">' + (p.img ? '<img src="/' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" width="480" height="600">' : '') +
+const card = (p) => '<article class="card"><a class="clink" href="/p/' + p.id + '"><div class="thumb">' + (p.img ? '<img ' + imgAttrs(p.img, '(max-width:520px) 50vw, 280px') + ' alt="' + esc(p.name) + '" loading="lazy" width="480" height="600">' : '') +
   (p.tag ? '<i class="tag">' + esc(p.tag) + '</i>' : '') + '</div><div class="meta"><div><h2 class="cn">' + esc(p.name) + '</h2></div><b>$' + Math.round(p.price) + '</b></div>' +
   (p.rc > 0 ? '<div class="rate">★ ' + p.ra + ' <small>(' + p.rc + ')</small></div>' : '') + '</a></article>';
 

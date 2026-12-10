@@ -2,11 +2,12 @@
 // assets/js/app.js replaces them with the interactive version on load.
 import { readView, htmlResponse } from './views';
 import { lib } from './server-lib';
+import { imgAttrs } from './img';
 
 export const dynamic = 'force-dynamic'; // products come from the database (admin edits show immediately)
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') +
+const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img ' + imgAttrs(p.img, '(max-width:520px) 50vw, 300px') + ' alt="' + esc(p.name) + '" loading="lazy">' : '') +
   '</div><div class="meta"><div><h3><a href="/p/' + p.id + '">' + esc(p.name) + '</a></h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
 
 const GN = { women: 'Women', men: 'Men', kids: 'Kids' };

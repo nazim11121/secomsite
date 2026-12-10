@@ -39,8 +39,11 @@
   const open = el => { el.hidden = false; document.body.classList.add('lock'); };
   const close = el => { el.hidden = true; if (el.id === 'studio' && location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search); if (!$$('.modal:not([hidden]), .drawer:not([hidden])').length) document.body.classList.remove('lock'); };
   // product photo, or a neutral placeholder (never fake art) until a real photo exists
+  // resized WebP via the Next.js image optimizer; falls back to the original file if that fails
+  const oimg = (src, w) => '/_next/image?url=' + encodeURIComponent('/' + src) + '&w=' + w + '&q=75';
+  const imgSet = (src, big) => { const ws = big ? [640, 828, 1080] : [384, 640]; return 'src="' + oimg(src, big ? 828 : 384) + '" srcset="' + ws.map(w => oimg(src, w) + ' ' + w + 'w').join(', ') + '" sizes="' + (big ? '(max-width:860px) 100vw, 480px' : '(max-width:520px) 50vw, 300px') + '" ' + `onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/${src}'"`; };
   const pic = (p, cls = '') => p.img
-    ? '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(pname(p)) + '" loading="lazy">'
+    ? '<img class="' + cls + '" ' + imgSet(p.img, cls === 'big') + ' alt="' + esc(pname(p)) + '" loading="lazy">'
     : '<div class="ph ' + cls + '"><span>' + esc(tname(p.type)) + '</span><small>' + esc(t('ph.soon')) + '</small></div>';
   // map the server's English error messages to the current language
   function errMsg(m) {
@@ -498,7 +501,7 @@
   };
 
   // small public API for assets/js/extras.js (wishlist, compare, quiz, filters ...)
-  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx, sizesOf: p => SIZE_BY_TYPE[p.type] || SIZES[p.gender] };
+  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, oimg, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx, sizesOf: p => SIZE_BY_TYPE[p.type] || SIZES[p.gender] };
 
   // ---------- boot ----------
   applyLang();

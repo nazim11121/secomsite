@@ -45,7 +45,7 @@ function renderKinds() {
 function renderStrip() {
   const l = outfits().filter(p => st.kind === 'all' || p.type === st.kind);
   $('#strip').innerHTML = l.length ? l.map(p => `<button class="oc ${st.outfit?.id === p.id ? 'on' : ''}" data-id="${p.id}" role="option" aria-selected="${st.outfit?.id === p.id}">
-    <img src="${esc(p.img)}" alt="" loading="lazy" decoding="async"><i>${esc(kindName(p.type))}</i><div><b>${esc(nameOf(p))}</b><span>$${(+p.price).toFixed(0)}</span></div></button>`).join('') : `<p class="none-msg">${t('none')}</p>`;
+    <img src="/_next/image?url=${encodeURIComponent('/' + p.img)}&w=256&q=75" alt="" loading="lazy" decoding="async"><i>${esc(kindName(p.type))}</i><div><b>${esc(nameOf(p))}</b><span>$${(+p.price).toFixed(0)}</span></div></button>`).join('') : `<p class="none-msg">${t('none')}</p>`;
 }
 function renderNow() {
   const el = $('#now'), o = st.outfit; el.hidden = !o; if (o) el.innerHTML = `<small>${t('wearing')}</small><b>${esc(nameOf(o))}</b><small>$${(+o.price).toFixed(0)}</small>`;
