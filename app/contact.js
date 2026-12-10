@@ -15,6 +15,9 @@ export function contactResponse(request, lang = 'en') {
   const cards = [];
   if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) cards.push(['✉️', t.email, '<a href="mailto:' + esc(email) + '">' + esc(email) + '</a>']);
   if (/^[0-9+()\-\s]{6,20}$/.test(phone)) cards.push(['📞', t.phone, '<a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>']);
+  // placeholders (not links) until the real numbers are set in SUPPORT_PHONE / WHATSAPP_NUMBER
+  if (!/^[0-9+()\-\s]{6,20}$/.test(phone)) cards.push(['📞', t.phone, '<span>017XX-XXXXXX</span>']);
+  if (!wa) cards.push(['💬', t.wa, '<span>017XX-XXXXXX</span>']);
   if (wa) cards.push(['💬', t.wa, '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">+' + wa + '</a>']);
   if (ms.startsWith('https://')) cards.push(['🗨️', t.ms, '<a target="_blank" rel="noopener" href="' + esc(ms) + '">' + t.chatMs + '</a>']);
   if (hrs) cards.push(['🕒', t.hours, '<span>' + esc(hrs) + '</span>']);
