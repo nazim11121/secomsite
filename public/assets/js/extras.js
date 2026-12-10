@@ -316,6 +316,51 @@
     });
     onLang(() => { paintCmp(); if (!$('#cmpModal').hidden) showCmp(); });
     paintCmp();
+
+    // ================= 9. Share try-on look + 10. My looks (history in this browser) =================
+    Object.assign(TXE.en, {
+      shareText: 'My look from VESTIA', shareSaved: 'Picture saved. Attach it in WhatsApp or Facebook.', looks: 'My looks',
+      looksNote: 'Your try-on pictures are saved only in this browser (last 12).', looksEmpty: 'No looks yet. Try an outfit on with your face.', looksClear: 'Clear all',
+      lkDl: '⬇ Download', lkShare: '📤 Share', lkDel: 'Delete', lkProd: 'View product'
+    });
+    Object.assign(TXE.bn, {
+      shareText: 'VESTIA থেকে আমার লুক', shareSaved: 'ছবি সেভ হয়েছে। WhatsApp বা Facebook-এ যুক্ত করে পাঠান।', looks: 'আমার লুক',
+      looksNote: 'আপনার ট্রাই-অন ছবি শুধু এই ব্রাউজারে সেভ থাকে (শেষ ১২টি)।', looksEmpty: 'এখনও কোনো লুক নেই। নিজের মুখ দিয়ে কোনো পোশাক পরে দেখুন।', looksClear: 'সব মুছুন',
+      lkDl: '⬇ ডাউনলোড', lkShare: '📤 শেয়ার', lkDel: 'মুছুন', lkProd: 'পণ্য দেখুন'
+    });
+    const L = window.VLooks, prodUrl = id => location.origin + '/p/' + id;
+    on($('#stShare'), 'click', async () => { if (!st.result || !st.cur) return; const r = await L.share(st.result, X('shareText') + ' ' + prodUrl(st.cur.id)); if (r === 'downloaded') toast(X('shareSaved')); });
+    document.addEventListener('vestia:look', e => { if (e.detail && e.detail.src) L.add(e.detail.id, e.detail.src); });
+    $('#wishBtn').insertAdjacentHTML('beforebegin', '<button class="icon looks-btn" id="looksBtn" aria-label="My looks">🖼<b id="looksCount" hidden>0</b></button>');
+    document.body.insertAdjacentHTML('beforeend', '<aside class="drawer" id="looksDrawer" hidden><div class="drawer-box"><div class="drawer-head"><h3 id="looksTitle"></h3><button class="close static" data-lclose>✕</button></div><p class="muted" id="looksNote"></p><div class="lookgrid" id="lookGrid"></div><button class="btn ghost sm" id="looksClr" hidden></button></div></aside>');
+    $('#studio').insertAdjacentHTML('beforebegin', '<div class="modal" id="lookView" hidden><div class="crop-box lv-box"><button type="button" class="close" data-vclose>✕</button><img id="lvImg" alt=""><div class="lv-btns"><a class="btn ghost sm" id="lvDl" download="my-vestia-look.jpg"></a><button type="button" class="btn ghost sm" id="lvShare"></button><button type="button" class="btn ghost sm" id="lvProd"></button><button type="button" class="btn ghost sm" id="lvDel"></button></div></div></div>');
+    let curLook = null;
+    function renderLooks() {
+      const l = L.read(); const c = $('#looksCount'); c.textContent = l.length; c.hidden = !l.length;
+      $('#looksTitle').textContent = X('looks'); $('#looksNote').textContent = l.length ? X('looksNote') : X('looksEmpty'); $('#looksClr').textContent = X('looksClear'); $('#looksClr').hidden = !l.length;
+      $('#lookGrid').innerHTML = l.map(x => '<button type="button" data-t0="' + x.t + '"><img src="' + x.img + '" alt=""></button>').join('');
+      $('#looksBtn').setAttribute('aria-label', X('looks'));
+    }
+    function openLook(x) {
+      curLook = x; $('#lvImg').src = x.img; $('#lvDl').href = x.img; $('#lvDl').textContent = X('lkDl'); $('#lvShare').textContent = X('lkShare');
+      $('#lvProd').textContent = X('lkProd'); $('#lvProd').hidden = !byId(x.id); $('#lvDel').textContent = X('lkDel');
+      close($('#looksDrawer')); open($('#lookView'));
+    }
+    on($('#looksBtn'), 'click', () => { renderLooks(); open($('#looksDrawer')); });
+    on($('#looksDrawer'), 'click', e => {
+      if (e.target.id === 'looksDrawer' || e.target.closest('[data-lclose]')) return close($('#looksDrawer'));
+      if (e.target.closest('#looksClr')) return L.clear();
+      const b = e.target.closest('[data-t0]'); if (b) { const x = L.read().find(v => String(v.t) === b.dataset.t0); if (x) openLook(x); }
+    });
+    on($('#lookView'), 'click', async e => {
+      if (e.target.id === 'lookView' || e.target.closest('[data-vclose]')) return close($('#lookView'));
+      if (!curLook) return;
+      if (e.target.closest('#lvShare')) { const r = await L.share(curLook.img, X('shareText') + (curLook.id ? ' ' + prodUrl(curLook.id) : '')); if (r === 'downloaded') toast(X('shareSaved')); }
+      else if (e.target.closest('#lvProd')) { close($('#lookView')); openStudio(byId(curLook.id)); }
+      else if (e.target.closest('#lvDel')) { L.remove(curLook.t); close($('#lookView')); }
+    });
+    document.addEventListener('vlooks:change', renderLooks);
+    onLang(renderLooks); renderLooks();
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();

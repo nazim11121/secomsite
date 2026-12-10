@@ -173,7 +173,7 @@
   function setFb(show) { const b = $('#fallbackBtn'); b.textContent = t('fallback'); b.hidden = !show; }
   function showProduct() {
     st.result = null; st.tried = false; $('#photoFrame').innerHTML = pic(st.cur, 'big');
-    ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = true); $('#tuneBox').hidden = true;
+    ['#stBack', '#stSave', '#stShare', '#stFace'].forEach(s => $(s).hidden = true); $('#tuneBox').hidden = true;
     $('#tryBtn').hidden = !st.cur.img || !st.cur.head;
     $('#tryErr').textContent = st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type) ? t('err.nohead') : '';
     $('#tryBtn').textContent = t('try'); setFb(false);
@@ -351,7 +351,7 @@
   }
   const showResult = src => {
     st.result = src; st.tried = true; document.dispatchEvent(new CustomEvent('vestia:look', { detail: { src, id: st.cur && st.cur.id } })); $('#photoFrame').innerHTML = '<img class="big" alt="" src="' + src + '">';
-    ['#stBack', '#stSave', '#stFace'].forEach(s => $(s).hidden = false);
+    ['#stBack', '#stSave', '#stShare', '#stFace'].forEach(s => $(s).hidden = false);
     $('#tryBtn').textContent = t('again');
   };
   const setBusy = b => { st.busy = b; $('#busy').hidden = !b; $('#tryBtn').disabled = b; $('#fallbackBtn').disabled = b; };

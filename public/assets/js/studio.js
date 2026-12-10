@@ -4,11 +4,11 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const TX = {
-  en: { title: 'Try-on Studio', shop: '← Shop', male: 'Male', female: 'Female', kid: 'Kid', outfits: 'Outfits', all: 'All', compare: 'Compare', save: 'Save picture', you: 'You',
+  en: { title: 'Try-on Studio', share: '📤 Share', shareText: 'My look from VESTIA', shareSaved: 'Picture saved. Attach it in WhatsApp or Facebook.', looks: 'My looks', looks_note: 'Saved only in this browser (last 12). Tap one to view it.', looks_clear: 'Clear all', shop: '← Shop', male: 'Male', female: 'Female', kid: 'Kid', outfits: 'Outfits', all: 'All', compare: 'Compare', save: 'Save picture', you: 'You',
     s_real: 'Try on your own photo', real_help: 'Upload a full-body photo (front-facing, plain background) and the AI dresses you in the selected outfit.', up_body: 'Upload full-body photo',
     consent: 'I agree my photo is sent to a third-party AI service to make this picture. It is not stored on our server.', tips: 'Tip: the AI takes up to a minute for each new outfit. Results are kept while this page is open.',
     dressing: 'Dressing the model… up to a minute', pick_first: 'Pick an outfit below to try it on.', agree: 'Please tick the consent box.', badimg: 'Could not read that image.', none: 'No outfits for this model yet.', wearing: 'Wearing' },
-  bn: { title: 'ট্রাই-অন স্টুডিও', shop: '← শপ', male: 'পুরুষ', female: 'নারী', kid: 'শিশু', outfits: 'পোশাক', all: 'সব', compare: 'তুলনা', save: 'ছবি সেভ করুন', you: 'আপনি',
+  bn: { title: 'ট্রাই-অন স্টুডিও', share: '📤 শেয়ার', shareText: 'VESTIA থেকে আমার লুক', shareSaved: 'ছবি সেভ হয়েছে। WhatsApp বা Facebook-এ যুক্ত করে পাঠান।', looks: 'আমার লুক', looks_note: 'শুধু এই ব্রাউজারে সেভ থাকে (শেষ ১২টি)। ছবিতে ট্যাপ করে দেখুন।', looks_clear: 'সব মুছুন', shop: '← শপ', male: 'পুরুষ', female: 'নারী', kid: 'শিশু', outfits: 'পোশাক', all: 'সব', compare: 'তুলনা', save: 'ছবি সেভ করুন', you: 'আপনি',
     s_real: 'নিজের ছবিতে পরে দেখুন', real_help: 'পুরো শরীরের একটি ছবি দিন (সামনে তাকানো, সাদামাটা ব্যাকগ্রাউন্ড) — AI আপনাকে বাছাই করা পোশাক পরিয়ে দেবে।', up_body: 'পুরো শরীরের ছবি দিন',
     consent: 'আমি সম্মত — ছবিটি তৈরির জন্য একটি তৃতীয় পক্ষের AI সেবায় যাবে। আমাদের সার্ভারে রাখা হয় না।', tips: 'টিপস: প্রতিটি নতুন পোশাকে AI-র এক মিনিট পর্যন্ত লাগতে পারে। পেজ খোলা থাকা পর্যন্ত ফলাফল জমা থাকে।',
     dressing: 'মডেলকে পোশাক পরানো হচ্ছে… এক মিনিট পর্যন্ত লাগতে পারে', pick_first: 'পরে দেখতে নিচ থেকে একটি পোশাক বাছুন।', agree: 'সম্মতির বক্সে টিক দিন।', badimg: 'ছবিটি পড়া যায়নি।', none: 'এই মডেলের জন্য এখনো পোশাক নেই।', wearing: 'পরে আছে' }
@@ -58,7 +58,7 @@ async function toJpegData(src) {
   const im = await loadImg(src), s = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
   c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', 0.9); dataCache.set(src, d); return d;
 }
-function show(src, isResult) { st.shown = src; st.cmp = false; $('#phImg').src = src; $('#phCmp').hidden = !isResult; const sv = $('#phSave'); sv.hidden = !isResult; if (isResult) sv.href = src; }
+function show(src, isResult) { st.shown = src; st.cmp = false; $('#phImg').src = src; $('#phCmp').hidden = !isResult; const sv = $('#phSave'); $('#phShare').hidden = !isResult; sv.hidden = !isResult; if (isResult) sv.href = src; }
 function busy(on, msg) { $('#phBusy').hidden = !on; $('#phMsg').textContent = msg || ''; }
 async function update() {
   const m = st.model; if (!m) return;
@@ -70,7 +70,7 @@ async function update() {
     const person = m.id === 'you' ? st.youData : await toJpegData(m.img);
     const r = await fetch('api?action=vton', { method: 'POST', body: JSON.stringify({ id: o.id, person }) }), j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw new Error(j.error || 'Try-on failed (' + r.status + ')');
-    st.results.set(m.id + ':' + o.id, j.image);
+    st.results.set(m.id + ':' + o.id, j.image); if (window.VLooks) VLooks.add(o.id, j.image);
     if (st.model === m && st.outfit === o) show(j.image, true);
   } catch (e) { toast(e.message); }
   busy(false);
@@ -89,6 +89,14 @@ $('#strip').onclick = e => {
   const b = e.target.closest('.oc'); if (!b) return; const p = st.products.find(x => x.id == b.dataset.id); if (!p) return;
   st.outfit = st.outfit?.id === p.id ? null : p; renderStrip(); renderNow(); update();
 };
+$('#phShare').onclick = async () => { const r = await VLooks.share(st.shown, t('shareText') + (st.outfit ? ' ' + location.origin + '/p/' + st.outfit.id : '')); if (r === 'downloaded') toast(t('shareSaved')); };
+function renderLooks() {
+  const l = window.VLooks ? VLooks.read() : [];
+  $('#lookGrid').innerHTML = l.map(x => '<button type="button" data-t0="' + x.t + '"><img src="' + x.img + '" alt=""></button>').join(''); $('#lookClear').hidden = !l.length;
+}
+$('#lookGrid').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = VLooks.read().find(v => String(v.t) === b.dataset.t0); if (x) show(x.img, true); };
+$('#lookClear').onclick = () => VLooks.clear();
+document.addEventListener('vlooks:change', renderLooks); renderLooks();
 $('#phCmp').onclick = () => { st.cmp = !st.cmp; $('#phImg').src = st.cmp ? st.model.img : st.shown; };
 $('#consent').onchange = () => { if ($('#consent').checked) { $('#realErr').textContent = ''; if (st.model?.id === 'you') update(); } };
 

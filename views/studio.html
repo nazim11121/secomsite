@@ -35,7 +35,7 @@
     <div class="stage" id="stage">
       <div class="ph" id="ph"><img id="phImg" alt="">
         <div class="phbusy" id="phBusy" hidden><i class="spin"></i><span id="phMsg"></span></div>
-        <div class="phtools"><button class="btn ghost sm" id="phCmp" hidden data-t="compare">Compare</button><a class="btn ghost sm" id="phSave" hidden download="vestia-tryon.png" data-t="save">Save picture</a></div>
+        <div class="phtools"><button class="btn ghost sm" id="phCmp" hidden data-t="compare">Compare</button><button class="btn ghost sm" id="phShare" hidden data-t="share">Share</button><a class="btn ghost sm" id="phSave" hidden download="vestia-tryon.png" data-t="save">Save picture</a></div>
       </div>
       <div class="now" id="now" hidden></div>
     </div>
@@ -57,11 +57,16 @@
         <p class="err" id="realErr" role="alert"></p>
       </div>
     </details>
+    <details class="sec" id="secLooks">
+      <summary><b>🖼</b><span data-t="looks">My looks</span></summary>
+      <div class="sec-b"><p class="muted" id="lookNote" data-t="looks_note">Saved only in this browser (last 12). Tap one to view it.</p><div class="lookgrid" id="lookGrid"></div><button class="btn ghost sm" id="lookClear" hidden data-t="looks_clear">Clear all</button></div>
+    </details>
     <p class="muted tips" data-t="tips">Tip: the AI takes up to a minute for each new outfit. Results are kept while this page is open.</p>
   </aside>
 </main>
 
 <div class="toast" id="toast" role="status"></div>
+<script src="assets/js/looks.js"></script>
 <script type="module" src="assets/js/studio.js"></script>
 </body>
 </html>
