@@ -101,7 +101,7 @@ async function handle(req, res) {
     if (action === 'products' && req.method === 'GET') return send(200, products());
     if (action === 'config' && req.method === 'GET') { // public storefront settings from environment variables
       const ms = String(process.env.MESSENGER_LINK || '').trim();
-      return send(200, { wa: digitsOf(process.env.WHATSAPP_NUMBER), messenger: ms.startsWith('https://') ? ms : '' });
+      return send(200, { wa: digitsOf(process.env.WHATSAPP_NUMBER), messenger: ms.startsWith('https://') ? ms : '', freeOver: Math.max(0, Number(process.env.FREE_DELIVERY_OVER) || 0) });
     }
     if (action === 'sizeguide' && req.method === 'GET') return send(200, readJson('sizeguide.json'));
     if (action === 'track' && req.method === 'GET') {

@@ -36,3 +36,4 @@ Open http://localhost:3000
 - **Order emails (optional):** `RESEND_API_KEY` + `MAIL_FROM` (a verified Resend sender). Skipped silently when unset.
 - **Size guide:** `data/sizeguide.json` (approximate standard inch charts, replace with your own).
 - **Product pages:** `/p/<id>` (server-rendered, Open Graph + JSON-LD), listed in `/sitemap.xml`. Set `SITE_URL` for the sitemap/robots domain.
+- **Free-delivery progress bar (optional):** set `FREE_DELIVERY_OVER` (USD, e.g. 300) to show "Add $X more for free delivery" in the cart. It is only a message; set your real delivery policy accordingly.

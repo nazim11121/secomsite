@@ -67,3 +67,14 @@ html{scroll-behavior:smooth}
   .drawer:not([hidden]) .drawer-box{animation:dSlide .3s cubic-bezier(.2,.8,.2,1) backwards}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* --- 6. sticky add-to-cart (mobile) + free delivery bar --- */
+.stickybar{display:none}
+@media(max-width:860px){
+  .stickybar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0;z-index:5;margin:16px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 30px -12px rgba(0,0,0,.35)}
+  .stickybar .btn{flex:1;max-width:220px}
+  .stickybar b{font-size:1.2rem}
+}
+.fd{margin-bottom:12px;font-size:.88rem;font-weight:600}
+.fdbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.fdbar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .4s}

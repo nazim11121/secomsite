@@ -212,6 +212,28 @@
       ['#grid', '#featGrid', '#arrStage', '#quizBody', '#wishItems', '#cats'].forEach(q => { const el = $(q); if (el) new MutationObserver(soon).observe(el, { childList: true, subtree: true }); });
       arm();
     }
+
+    // ================= 6. Sticky add-to-cart bar (mobile) + free-delivery progress =================
+    Object.assign(TXE.en, { sbAdd: 'Add to cart', fdMore: 'Add {x} more for free delivery', fdDone: '🎉 You get free delivery!' });
+    Object.assign(TXE.bn, { sbAdd: 'কার্টে যোগ করুন', fdMore: 'ফ্রি ডেলিভারির জন্য আর {x} যোগ করুন', fdDone: '🎉 আপনি ফ্রি ডেলিভারি পাচ্ছেন!' });
+    $('#studio .studio-panel').insertAdjacentHTML('beforeend', '<div class="stickybar" id="stickyBar" hidden><b id="sbPrice"></b><button type="button" class="btn primary" id="sbAdd"></button></div>');
+    function syncSticky() { if (st.cur) $('#sbPrice').textContent = money(st.cur.price); $('#sbAdd').textContent = X('sbAdd'); }
+    on($('#sbAdd'), 'click', () => { if (!st.size) $('#sizes').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#addCart').click(); });
+    new MutationObserver(syncSticky).observe($('#spName'), { childList: true, characterData: true, subtree: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { $('#stickyBar').hidden = es[0].isIntersecting || $('#studio').hidden; }).observe($('#addCart'));
+    new MutationObserver(() => { if ($('#studio').hidden) $('#stickyBar').hidden = true; }).observe($('#studio'), { attributes: true, attributeFilter: ['hidden'] });
+    onLang(syncSticky); syncSticky();
+    // free delivery progress in the cart drawer (only when FREE_DELIVERY_OVER is set on the server)
+    if (st.cfg && st.cfg.freeOver > 0) {
+      $('#cart .drawer-foot').insertAdjacentHTML('afterbegin', '<div class="fd" id="freeBar"><span id="fdTxt"></span><div class="fdbar"><i id="fdFill"></i></div></div>');
+      const paintFree = () => {
+        const total = st.cart.reduce((a, it) => { const p = byId(it.id); return a + (p ? p.price * it.qty : 0); }, 0), over = st.cfg.freeOver;
+        $('#freeBar').hidden = !st.cart.length; $('#fdFill').style.width = Math.min(100, (total / over) * 100) + '%';
+        $('#fdTxt').textContent = total >= over ? X('fdDone') : X('fdMore').replace('{x}', money(over - total));
+      };
+      new MutationObserver(paintFree).observe($('#cartTotal'), { childList: true, characterData: true, subtree: true });
+      onLang(paintFree); paintFree();
+    }
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();
