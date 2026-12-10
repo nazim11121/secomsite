@@ -27,6 +27,7 @@
     <nav class="tabs" id="tabs">
       <button data-tab="products" class="on">Products</button>
       <button data-tab="kinds">Product kinds</button>
+      <button data-tab="offers">Offers</button>
       <button data-tab="orders">Orders</button>
       <button data-tab="reviews">Reviews</button>
     </nav>
@@ -60,6 +61,13 @@
   <section class="pane" id="pane-kinds" hidden>
     <div class="bar"><p class="muted grow">Kinds (Saree, Burkha, Bag…) label the product cards and decide the size buttons. Blank sizes = default sizes for women / men / kids.</p><button class="btn primary" id="addKind">+ Add kind</button></div>
     <div class="table-wrap"><table class="tbl" id="ktable"><thead><tr><th>Key</th><th>English</th><th>বাংলা</th><th>Sizes</th><th class="num">Order</th><th class="num">Products</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Offers -->
+  <section class="pane" id="pane-offers" hidden>
+    <div class="bar"><p class="muted grow">Messages shown in the scrolling strip under the home page banner. Only <b>active</b> offers show; lower order number comes first. With no offers at all the site shows automatic facts (prices, Sale count). If every offer is switched off, the strip is hidden.</p><button class="btn primary" id="addOffer">+ Add offer</button></div>
+    <div class="table-wrap"><table class="tbl" id="otable"><thead><tr><th>Active</th><th>English text</th><th>বাংলা</th><th class="num">Order</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" id="oempty" hidden>No offers yet. Add one, e.g. “Eid sale: 20% off all sarees”.</p>
   </section>
 
   <!-- Orders -->
@@ -108,6 +116,21 @@
 </dialog>
 
 <!-- Kind dialog -->
+<dialog id="odlg">
+  <form method="dialog" id="oform" class="dlg">
+    <h3 id="ottl">Add offer</h3>
+    <input type="hidden" name="id">
+    <div class="grid2">
+      <label class="span2">English text<input name="text" maxlength="120" required placeholder="Free delivery over $100"></label>
+      <label class="span2">বাংলা <small>optional — English text is used if empty</small><input name="text_bn" maxlength="120"></label>
+      <label>Order<input name="sort" type="number" step="1" value="0"></label>
+      <label class="chk"><input type="checkbox" name="active" checked> Active (show on site)</label>
+    </div>
+    <p class="err" id="oerr"></p>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="ocancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+  </form>
+</dialog>
+
 <dialog id="kdlg">
   <form method="dialog" id="kform" class="dlg">
     <h3 id="kttl">Add kind</h3>

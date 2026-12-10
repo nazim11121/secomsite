@@ -21,6 +21,7 @@
     $$('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
     $$('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
     $$('#langBtn [data-l]').forEach(e => e.classList.toggle('on', e.dataset.l === st.lang));
+    $$('.mq-track span[data-en]').forEach(e => e.textContent = (st.lang === 'bn' && e.dataset.bn) || e.dataset.en);
     if ($('#tryBtn')) $('#tryBtn').textContent = t(st.tried ? 'again' : 'try');
     if (st.products.length) { renderHome(); renderGrid(); renderCart(); loadHomeReviews(); if (!$('#studio').hidden && st.cur) fillStudioText(); }
   }
@@ -68,10 +69,22 @@
       (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
     if (st.pass) l = l.filter(st.pass);
     if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : st.sort === 'hi' ? b.price - a.price : st.sort === 'new' ? b.id - a.id : (b.ra - a.ra) || (b.rc - a.rc));
+    // show the first PAGE products; "Show more" reveals the next PAGE (reset whenever the filter / sort / search changes)
+    const key = [st.gender, st.kind || '', st.q, st.sort, st.passV || 0].join('|'); if (key !== st.gridKey) { st.gridKey = key; st.shown = PAGE; }
+    st.list = l; st.total = l.length; if (!st.shown) st.shown = PAGE;
     const g = $('#grid'); g.innerHTML = '';
     if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
-    l.forEach(p => g.append(mkCard(p)));
+    l.slice(0, st.shown).forEach(p => g.append(mkCard(p)));
+    paintMore();
     if (!light) { renderFeatured(); renderArrivals(); }
+  }
+  const PAGE = 12;
+  function paintMore() {
+    const box = $('#moreBox'); if (!box) return;
+    const shown = Math.min(st.shown, st.total || 0);
+    if (!st.total || shown >= st.total) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="more-n">' + esc(t('more.of').replace('{a}', shown).replace('{n}', st.total)) + '</span><button type="button" class="btn ghost" id="moreBtn">' + esc(t('more.btn')) + '</button>';
+    $('#moreBtn').onclick = () => { const g = $('#grid'), next = st.list.slice(st.shown, st.shown + PAGE); next.forEach(p => g.append(mkCard(p))); st.shown += next.length; paintMore(); };
   }
   function renderFeatured() {
     const box = $('#featGrid'), sec = $('#featured'); if (!box) return;

@@ -18,6 +18,7 @@
   })();
 </script>
 <link rel="stylesheet" href="/assets/css/logo.css">
+<link rel="stylesheet" href="/assets/css/hero.css">
 </head>
 <body>
 <header class="nav">
@@ -45,17 +46,20 @@
 
 <main id="top">
   <section class="hero">
+    <div class="hero-bg" aria-hidden="true"><i class="hb hb1"></i><i class="hb hb2"></i><i class="hb hb3"></i></div>
     <div class="hero-copy">
-      <p class="eyebrow" data-i18n="hero.eyebrow">New season · Men · Women · Kids</p>
+      <p class="eyebrow"><i class="dot"></i><span data-i18n="hero.eyebrow">New season · Men · Women · Kids</span></p>
       <h1 data-i18n-html="hero.h1">Dress the whole family. <em>See it on you</em> first.</h1>
       <p class="lead" data-i18n="hero.lead">Sarees, three-piece, shirts, tees, panjabi and kids wear. Found something you like? Add your face on that product and preview it on you.</p>
       <div class="cta">
         <a class="btn primary" href="#shop" data-i18n="hero.shop">Shop now</a>
         <a class="btn ghost" href="#how" data-i18n="hero.how">How try-on works</a>
       </div>
+      <ul class="hero-chips"><li data-i18n="hero.c1">✨ Try on with your face</li><li data-i18n="hero.c2">📏 Size guide</li><li data-i18n="hero.c3">🌐 English &amp; বাংলা</li></ul>
     </div>
-    <div class="hero-tiles" id="heroTiles"></div>
+    <div class="hero-art"><div class="hero-tiles" id="heroTiles"></div><span class="hero-float f1" data-i18n="hero.c4">⚡ Preview in ~10 seconds</span></div>
   </section>
+  <div class="marquee" id="marquee" aria-hidden="true"></div>
 
   <section class="cats" id="cats"></section>
 
@@ -84,6 +88,7 @@
       </div>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="more-box" id="moreBox"></div>
   </section>
   <div class="modal" id="albView" hidden><div class="alb-view"><button class="close" data-close>✕</button><img id="albImg" alt=""><p id="albCap"></p></div></div>
 

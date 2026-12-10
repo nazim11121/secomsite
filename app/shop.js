@@ -27,6 +27,22 @@ export const kindMap = (lang) => { try { return Object.fromEntries(lib().types()
 
 const CLICK_FIX = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");var h=a&&a.getAttribute("href");if(h&&h.length>1&&h[0]==="#"&&h.slice(0,3)!=="#p="){var t=document.querySelector(h);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}},true);</script>';
 
+// Strip under the hero. Offers are managed in the admin panel (Offers tab): only active ones show; if every offer is off the strip is hidden.
+// With no offers saved at all, it falls back to real facts from the catalogue (Sale/New tags, lowest price) and settings (free delivery, WhatsApp).
+function offers(all) {
+  let rows = []; try { rows = lib().offers(); } catch (e) { /* table missing: fall back to automatic facts */ }
+  if (rows.length) return rows.filter((r) => r.active).map((r) => ({ en: r.text, bn: r.text_bn || r.text }));
+  const out = [], sale = all.filter((p) => p.tag === 'Sale').length, fresh = all.filter((p) => p.tag === 'New').length, free = Math.max(0, Number(process.env.FREE_DELIVERY_OVER) || 0);
+  const lo = all.length ? Math.round(Math.min(...all.map((p) => p.price))) : 0;
+  if (free) out.push({ en: 'Free delivery over $' + free, bn: '$' + free + '-এর বেশি কিনলে ফ্রি ডেলিভারি' });
+  if (sale) out.push({ en: sale + ' style' + (sale > 1 ? 's' : '') + ' on Sale', bn: sale + 'টি স্টাইল সেলে' });
+  if (fresh) out.push({ en: fresh + ' new style' + (fresh > 1 ? 's' : ''), bn: fresh + 'টি নতুন স্টাইল' });
+  if (lo) out.push({ en: 'Prices from $' + lo, bn: 'দাম শুরু $' + lo + ' থেকে' });
+  out.push({ en: 'Try on with your own face before you buy', bn: 'কেনার আগে নিজের মুখে ট্রাই-অন' });
+  if (String(process.env.WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '')) out.push({ en: 'Order on WhatsApp', bn: 'WhatsApp-এ অর্ডার করুন' });
+  return out;
+}
+
 // o: { request-derived origin, lang, path, alt, title, desc, image, headHtml, list, preset, ld[], verify, home }
 export function shopPage(o) {
   const lang = o.lang || 'en', all = (() => { try { return lib().products(); } catch (e) { return []; } })(), kinds = kindMap(lang);
@@ -38,11 +54,15 @@ export function shopPage(o) {
   html = html
     .replace('<html lang="en">', () => '<html lang="' + lang + '">')
     .replace('<head>', () => '<head>' + (base ? '\n' + base : '') + (lang === 'bn' ? '\n<script>try{localStorage.setItem("lang","bn")}catch(e){}</script>' : ''))
-    .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + o.list.map((p) => card(p, lang, kinds)).join('') + '</div>')
+    .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + o.list.slice(0, 12).map((p) => card(p, lang, kinds)).join('') + (o.list.length > 12 ? '<noscript>' + o.list.slice(12).map((p) => card(p, lang, kinds)).join('') + '</noscript>' : '') + '</div>')
     .replace('<div class="hero-tiles" id="heroTiles"></div>', () => '<div class="hero-tiles" id="heroTiles">' + ['women', 'men', 'kids'].map((g, i) => {
       const hp = all.find((p) => p.gender === g && p.img); if (!hp) return '';
       return '<a class="tile" href="#shop" data-g="' + g + '"><img class="ld" ' + imgAttrs(hp.img, '(max-width:520px) 45vw, 260px', [384, 640]) + ' alt="' + esc(GN[lang][g] + ' – ' + (kinds[hp.type] || hp.type)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '><span>' + GN[lang][g] + '</span></a>';
     }).join('') + '</div>')
+    .replace('<div class="marquee" id="marquee" aria-hidden="true"></div>', () => {
+      const items = offers(all), row = items.map((n) => '<span data-en="' + esc(n.en) + '" data-bn="' + esc(n.bn) + '">' + esc(lang === 'bn' ? n.bn : n.en) + '</span>').join('');
+      return items.length ? '<div class="marquee" aria-label="' + (lang === 'bn' ? 'অফার' : 'Offers') + '"><div class="mq-track">' + row + row + '</div></div>' : '';
+    })
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
     .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (lang === 'bn' ? '/bn' : '/') + '"');

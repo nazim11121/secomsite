@@ -81,6 +81,20 @@ module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATU
     d.prepare('DELETE FROM types WHERE key=?').run(key); return send(200, { ok: true });
   }
 
+  if (action === 'admin_offers' && req.method === 'GET')
+    return send(200, d.prepare('SELECT id,text,text_bn,active,sort FROM offers ORDER BY sort,id').all());
+  if (action === 'admin_offer_save' && req.method === 'POST') {
+    const i = await readBody(req, 1e4), text = clean(i.text, 120), text_bn = clean(i.text_bn, 120), active = i.active ? 1 : 0, sort = Math.round(+i.sort) || 0, id = Math.round(+i.id) || 0;
+    if (!text) return send(422, { error: 'Offer text is required.' });
+    if (id) { const r = d.prepare('UPDATE offers SET text=?,text_bn=?,active=?,sort=? WHERE id=?').run(text, text_bn, active, sort, id); if (!r.changes) return send(404, { error: 'Offer not found.' }); return send(200, { ok: true, id }); }
+    const r = d.prepare('INSERT INTO offers (text,text_bn,active,sort) VALUES (?,?,?,?)').run(text, text_bn, active, sort);
+    return send(200, { ok: true, id: Number(r.lastInsertRowid) });
+  }
+  if (action === 'admin_offer_delete' && req.method === 'POST') {
+    const id = Math.round(+(await readBody(req, 1e4)).id) || 0; const r = d.prepare('DELETE FROM offers WHERE id=?').run(id);
+    return send(r.changes ? 200 : 404, r.changes ? { ok: true } : { error: 'Offer not found.' });
+  }
+
   if (action === 'admin_upload' && req.method === 'POST') {
     const i = await readBody(req, 8e6), m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(i.data || '');
     if (!m) return send(422, { error: 'Only JPG, PNG or WebP images.' });
