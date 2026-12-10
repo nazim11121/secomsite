@@ -498,7 +498,7 @@
   };
 
   // small public API for assets/js/extras.js (wishlist, compare, quiz, filters ...)
-  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx };
+  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx, sizesOf: p => SIZE_BY_TYPE[p.type] || SIZES[p.gender] };
 
   // ---------- boot ----------
   applyLang();

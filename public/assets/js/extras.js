@@ -263,6 +263,59 @@
     if (st.cur) { pushRecent(); renderPair(); }
     onLang(() => { renderRecent(); renderPair(); });
     renderRecent();
+
+    // ================= 8. Compare (up to 3 products) =================
+    Object.assign(TXE.en, {
+      cmp: 'Compare', cmpMax: 'You can compare up to 3 products', cmpClear: 'Clear', cmpTitle: 'Compare products', cmpNeed: 'Pick at least 2 products to compare.',
+      rPrice: 'Price', rFor: 'For', rKind: 'Kind', rTag: 'Tag', rRating: 'Rating', rSizes: 'Sizes', rOpen: 'View', noRating: 'No reviews yet'
+    });
+    Object.assign(TXE.bn, {
+      cmp: 'তুলনা', cmpMax: 'সর্বোচ্চ ৩টি পণ্য তুলনা করা যায়', cmpClear: 'মুছুন', cmpTitle: 'পণ্য তুলনা', cmpNeed: 'তুলনার জন্য অন্তত ২টি পণ্য বাছুন।',
+      rPrice: 'দাম', rFor: 'কাদের জন্য', rKind: 'ধরন', rTag: 'ট্যাগ', rRating: 'রেটিং', rSizes: 'সাইজ', rOpen: 'দেখুন', noRating: 'এখনও রিভিউ নেই'
+    });
+    let cmp = store.get('cmp', []).filter(id => byId(id)).slice(0, 3);
+    document.body.insertAdjacentHTML('beforeend', '<div class="cmpbar" id="cmpBar" hidden><div class="cmpth" id="cmpTh"></div><button type="button" class="btn primary mini" id="cmpGo"></button><button type="button" class="btn ghost mini" id="cmpClr"></button></div>');
+    $('#studio').insertAdjacentHTML('beforebegin', '<div class="modal" id="cmpModal" hidden><div class="crop-box cmp-box"><button type="button" class="close" data-cclose>✕</button><h3 id="cmpH"></h3><div class="cmpwrap" id="cmpBody"></div></div></div>');
+    function paintCmp() {
+      $$('.cmpb').forEach(b => { const o = cmp.includes(+b.dataset.id); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
+      const items = cmp.map(byId).filter(Boolean); $('#cmpBar').hidden = !items.length;
+      $('#cmpTh').innerHTML = items.map(p => '<img src="/' + esc(p.img) + '" alt="' + esc(pname(p)) + '">').join('');
+      $('#cmpGo').textContent = X('cmp') + ' (' + items.length + ')'; $('#cmpClr').textContent = X('cmpClear');
+    }
+    function toggleCmp(id) {
+      id = +id;
+      if (cmp.includes(id)) cmp = cmp.filter(x => x !== id);
+      else if (cmp.length >= 3) return toast(X('cmpMax'));
+      else cmp = [...cmp, id];
+      store.set('cmp', cmp); paintCmp();
+    }
+    document.addEventListener('click', e => { const b = e.target.closest('.cmpb'); if (!b) return; e.preventDefault(); e.stopPropagation(); toggleCmp(b.dataset.id); }, true);
+    ['#grid', '#featGrid', '#quizBody'].forEach(q => { const el = $(q); if (el) new MutationObserver(paintCmp).observe(el, { childList: true, subtree: true }); });
+    function showCmp() {
+      const items = cmp.map(byId).filter(Boolean);
+      $('#cmpH').textContent = X('cmpTitle');
+      if (items.length < 2) { $('#cmpBody').innerHTML = '<p class="muted">' + esc(X('cmpNeed')) + '</p>'; return open($('#cmpModal')); }
+      const minP = Math.min(...items.map(p => p.price)), maxR = Math.max(...items.map(p => p.ra || 0));
+      const row = (label, fn) => '<tr><th>' + esc(X(label)) + '</th>' + items.map(p => '<td>' + fn(p) + '</td>').join('') + '</tr>';
+      $('#cmpBody').innerHTML = '<table class="cmpt"><tbody>' +
+        '<tr><th></th>' + items.map(p => '<td class="cmph" data-id="' + p.id + '">' + pic(p) + '<b>' + esc(pname(p)) + '</b><button type="button" class="btn mini" data-cview="' + p.id + '">' + esc(X('rOpen')) + '</button> <button type="button" class="linkbtn" data-cdrop="' + p.id + '">✕</button></td>').join('') + '</tr>' +
+        row('rPrice', p => '<b class="' + (p.price === minP ? 'best' : '') + '">' + money(p.price) + '</b>') +
+        row('rFor', p => esc(gname(p.gender))) + row('rKind', p => esc(tname(p.type))) +
+        row('rTag', p => (p.tag ? esc(V.tag(p.tag)) : '—')) +
+        row('rRating', p => (p.rc > 0 ? '<span class="' + (p.ra === maxR && maxR > 0 ? 'best' : '') + '">★ ' + p.ra + ' (' + p.rc + ')</span>' : '<span class="muted">' + esc(X('noRating')) + '</span>')) +
+        row('rSizes', p => esc((V.sizesOf(p) || []).map(z => (z === 'Free' ? t('size.free') : z)).join(', '))) +
+        '</tbody></table>';
+      open($('#cmpModal'));
+    }
+    on($('#cmpGo'), 'click', showCmp);
+    on($('#cmpClr'), 'click', () => { cmp = []; store.set('cmp', cmp); paintCmp(); });
+    on($('#cmpModal'), 'click', e => {
+      if (e.target.id === 'cmpModal' || e.target.closest('[data-cclose]')) return close($('#cmpModal'));
+      const v = e.target.closest('[data-cview]'); if (v) { close($('#cmpModal')); return openStudio(byId(v.dataset.cview)); }
+      const d = e.target.closest('[data-cdrop]'); if (d) { toggleCmp(d.dataset.cdrop); if (cmp.length < 2) close($('#cmpModal')); else showCmp(); }
+    });
+    onLang(() => { paintCmp(); if (!$('#cmpModal').hidden) showCmp(); });
+    paintCmp();
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();
