@@ -182,7 +182,7 @@
     $('#tryBtn').textContent = t('try'); setFb(false);
   }
   function fillStudioText() {
-    $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
+    $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price); { const dd = (st.lang === 'bn' && st.cur.description_bn) || st.cur.description || ''; $('#spDesc').textContent = dd; $('#spDesc').hidden = !dd; }
     $('#spGender').textContent = gname(st.cur.gender); setJump(); $('#to3d').href = 'studio.html?p=' + st.cur.id;
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
     if (!st.result && st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type)) $('#tryErr').textContent = t('err.nohead');

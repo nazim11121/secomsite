@@ -33,7 +33,7 @@ module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATU
 
   const typeKeys = () => new Set(d.prepare('SELECT key FROM types').all().map(t => t.key));
   if (action === 'admin_products' && req.method === 'GET')
-    return send(200, d.prepare(`SELECT p.id,p.name,p.name_bn,p.gender,p.type,p.price,p.tag,p.img,p.images,p.active,p.featured,p.sort, COALESCE(r.c,0) reviews
+    return send(200, d.prepare(`SELECT p.id,p.name,p.name_bn,p.gender,p.type,p.price,p.tag,p.img,p.images,p.description,p.description_bn,p.active,p.featured,p.sort, COALESCE(r.c,0) reviews
       FROM products p LEFT JOIN (SELECT product_id, COUNT(*) c FROM reviews GROUP BY product_id) r ON r.product_id=p.id ORDER BY p.sort, p.id`).all());
 
   if (action === 'admin_product_save' && req.method === 'POST') {
@@ -47,13 +47,13 @@ module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATU
     if (img && (!/^assets\/img\/[\w\-./ ]+$/.test(img) || img.includes('..') || !fs.existsSync(path.join(PUB, img)))) return send(422, { error: 'Image not found. Upload one or use an existing assets/img/... path.' });
     const extra = (Array.isArray(i.images) ? i.images : []).map(x => String(x || '').trim()).filter(Boolean).slice(0, 4);
     for (const x of extra) if (!x.startsWith('assets/img/') || x.includes('..') || x.includes('|') || !fs.existsSync(path.join(PUB, x))) return send(422, { error: 'Extra photo not found: ' + x });
-    const f = [name, bn, i.gender, i.type, price, tag, img, i.featured ? 1 : 0, i.active === false || i.active === 0 ? 0 : 1, Math.round(+i.sort) || 0, extra.join('|')];
+    const f = [name, bn, i.gender, i.type, price, tag, img, i.featured ? 1 : 0, i.active === false || i.active === 0 ? 0 : 1, Math.round(+i.sort) || 0, extra.join('|'), clean(i.description, 1500), clean(i.description_bn, 1500)];
     if (id) {
       if (!d.prepare('SELECT 1 FROM products WHERE id=?').get(id)) return send(404, { error: 'Product not found.' });
-      d.prepare('UPDATE products SET name=?,name_bn=?,gender=?,type=?,price=?,tag=?,img=?,featured=?,active=?,sort=?,images=? WHERE id=?').run(...f, id);
+      d.prepare('UPDATE products SET name=?,name_bn=?,gender=?,type=?,price=?,tag=?,img=?,featured=?,active=?,sort=?,images=?,description=?,description_bn=? WHERE id=?').run(...f, id);
       return send(200, { ok: true, id });
     }
-    const r = d.prepare("INSERT INTO products (name,name_bn,gender,type,price,tag,img,featured,active,sort,images,c1,c2,pattern) VALUES (?,?,?,?,?,?,?,?,?,?,?,'#000000','#000000','none')").run(...f);
+    const r = d.prepare("INSERT INTO products (name,name_bn,gender,type,price,tag,img,featured,active,sort,images,description,description_bn,c1,c2,pattern) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'#000000','#000000','none')").run(...f);
     return send(200, { ok: true, id: Number(r.lastInsertRowid) });
   }
   if (action === 'admin_product_delete' && req.method === 'POST') {

@@ -135,3 +135,6 @@ table.cmpt td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:t
 .seo-links div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .seo-links a{color:var(--mut);text-decoration:none}.seo-links a:hover{color:var(--ink)}
 .seo-links a.d{color:var(--ink);font-weight:700}
+
+/* --- product description --- */
+.pdesc{color:var(--mut);font-size:.92rem;line-height:1.55;margin:8px 0 12px;white-space:pre-line}
