@@ -5,3 +5,5 @@ secrets.php
 legacy-php/secrets.php
 node_modules
 .vercel
+.next
+next-env.d.ts

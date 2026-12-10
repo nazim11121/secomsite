@@ -1,12 +1,14 @@
-# VESTIA — photo-first fashion store with free face-only AI try-on (Node)
+# VESTIA — photo-first fashion store with AI try-on (Next.js)
 
 ## Run locally
 ```
-node server.js        # Node >= 22.13, no npm install needed
+npm install
+npm run dev           # Node >= 22.13, http://localhost:3000
+# production: npm run build && npm start
 ```
 Open http://localhost:3000
 
-- `public/` static site (index.html, assets). `lib.js` is the API (`/api?action=products|reviews|review|order|tryon`). `server.js` is the local server, `api/index.js` the Vercel entry.
+- Next.js (App Router + one Pages API route). URLs are unchanged from the old static site: `/`, `/index.html`, `/studio.html`, `/admin` (and `/admin/`), `/api?action=...`. Page templates live in `views/` and are served by route handlers in `app/` (home is server-rendered with product cards + JSON-LD for SEO; `assets/js/app.js` takes over in the browser). Static files are in `public/`. `lib.js` is the API (`/api?action=products|reviews|review|order|tryon|vton`), mounted by `pages/api/index.js`; it is loaded with plain Node `require` (see `app/server-lib.js`) because it uses `node:sqlite`.
 - **Products & reviews:** SQLite via Node's built-in `node:sqlite`. DB `data/vestia.db` is auto-built from `data/catalog.json` and `data/reviews_seed.json` (demo reviews, fictional names) on first run.
 - **Orders:** appended as one JSON object per line to `data/orders.txt` (JSON Lines). Prices are taken from the DB, never the client. Contains customer details, so it is git-ignored and not under `public/`.
 - **Full-face try-on (on-device, no AI service):** for the 29 products whose model face is clearly visible (`data/tryon.json`), the customer's face REPLACES the model's whole face; the visible body skin is re-toned to the customer's skin colour (optional checkbox) and the garment colour can be changed. Uses pre-built segmentation masks in `public/assets/img/masks/` (MediaPipe selfie_multiclass, Apache-2.0) built once by `node tools/build-masks.js` (needs `npm i --no-save puppeteer-core`, internet, server running). Renderer: `public/assets/js/tryon-local.js`. Nothing leaves the device.
@@ -14,7 +16,7 @@ Open http://localhost:3000
 - Customer avatars for review cards: `public/assets/img/customers/customers.json`.
 
 ## Vercel
-`vercel.json` serves `public/` and runs `api/index.js`. **Vercel's filesystem is read-only/ephemeral**: on Vercel the SQLite file and `orders.txt` live in `/tmp` and are lost on cold starts, so orders and new reviews do NOT persist there. For real persistence use a host with a disk (Render/Railway with disk, VPS) or a remote DB (e.g. Turso).
+`vercel.json` pins the framework to Next.js (set env vars in the Vercel dashboard). **Vercel's filesystem is read-only/ephemeral**: on Vercel the SQLite file and `orders.txt` live in `/tmp` and are lost on cold starts, so orders and new reviews do NOT persist there. For real persistence use a host with a disk (Render/Railway with disk, VPS) or a remote DB (e.g. Turso).
 
 `legacy-php/` is the old PHP/MySQL version (kept for reference).
 

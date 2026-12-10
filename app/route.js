@@ -1,0 +1,23 @@
+// GET /  (home page). Server-rendered: product cards + structured data are injected for search engines;
+// assets/js/app.js replaces them with the interactive version on load.
+import { readView, htmlResponse } from './views';
+import { lib } from './server-lib';
+
+export const dynamic = 'force-dynamic'; // products come from the database (admin edits show immediately)
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') +
+  '</div><div class="meta"><div><h3>' + esc(p.name) + '</h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
+
+export function GET(request) {
+  let html = readView('index.html'), products = [];
+  try { products = lib().products(); } catch (e) { /* page still works: app.js loads products from /api */ }
+  const origin = new URL(request.url).origin;
+  html = html
+    .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + products.map(card).join('') + '</div>')
+    .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + products.filter((p) => p.featured).slice(0, 8).map(card).join('') + '</div>')
+    .replace('</head>', () => '<link rel="canonical" href="' + origin + '/">\n<meta property="og:type" content="website">\n<meta property="og:title" content="VESTIA — Fashion for men, women &amp; kids">\n</head>');
+  const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, image: origin + '/' + p.img, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } } })) };
+  html = html.replace('</body>', () => '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\u003c') + '</script>\n</body>');
+  return htmlResponse(html);
+}

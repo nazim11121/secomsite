@@ -1,4 +1,1 @@
-{
-  "outputDirectory": "public",
-  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "{data/**,public/assets/img/*.jpg,public/assets/js/i18n.js}" } }
-}
+{ "framework": "nextjs" }

@@ -2,7 +2,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 
-const ROOT = __dirname, PUB = path.join(ROOT, 'public');
+const ROOT = process.cwd(), PUB = path.join(ROOT, 'public');
 // Vercel's project dir is read-only: use /tmp there (NOT persistent). Locally: ./data (persistent).
 const DATA = process.env.VERCEL ? path.join(os.tmpdir(), 'vestia-data') : path.join(ROOT, 'data');
 fs.mkdirSync(DATA, { recursive: true });
@@ -65,18 +65,20 @@ const safe = s => { try { return JSON.parse(s) || {}; } catch { return {}; } };
 
 const adminApi = require('./admin')({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean });
 
+function products() {
+  const heads = readJson('heads.json'), tryon = readJson('tryon.json');
+  const rows = db().prepare(`SELECT p.*, COALESCE(r.c,0) rc, COALESCE(r.a,0) ra FROM products p
+    LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id WHERE p.active=1 ORDER BY p.sort, p.id`).all();
+  return rows.map(({ name_bn, active, sort, ...r }) => { const k = path.basename(r.img), t = tryon[k]; return { ...r, bn: name_bn || '', featured: !!r.featured, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; });
+}
+
 async function handle(req, res) {
   const send = (code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); };
   const url = new URL(req.url, 'http://x'), action = url.searchParams.get('action') || '';
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
   try {
     const d = db();
-    if (action === 'products' && req.method === 'GET') {
-      const heads = readJson('heads.json'), tryon = readJson('tryon.json');
-      const rows = d.prepare(`SELECT p.*, COALESCE(r.c,0) rc, COALESCE(r.a,0) ra FROM products p
-        LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id WHERE p.active=1 ORDER BY p.sort, p.id`).all();
-      return send(200, rows.map(({ name_bn, active, sort, ...r }) => { const k = path.basename(r.img), t = tryon[k]; return { ...r, bn: name_bn || '', featured: !!r.featured, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; }));
-    }
+    if (action === 'products' && req.method === 'GET') return send(200, products());
     if (action === 'types' && req.method === 'GET') {
       return send(200, d.prepare('SELECT key,en,bn,sizes FROM types ORDER BY sort,key').all().map(t => ({ ...t, sizes: t.sizes ? t.sizes.split(',').map(x => x.trim()).filter(Boolean) : [] })));
     }
@@ -197,4 +199,4 @@ async function vton(req, send, d, ip) {
   } catch (e) { return send(e.code || 504, { error: e.message }); }
 }
 
-module.exports = { handle, PUB };
+module.exports = { handle, products, PUB };
