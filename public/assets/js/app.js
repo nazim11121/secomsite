@@ -59,7 +59,7 @@
     $('#cats').innerHTML = ['women', 'men', 'kids'].map(g => { const p = st.products.filter(x => x.gender === g)[1] || firstOf(g); return '<a class="cat" href="#shop" data-g="' + g + '">' + pic(p) + '<span>' + gname(g) + '</span></a>'; }).join('');
     $$('#heroTiles a[data-g], #cats a[data-g]').forEach(a => a.onclick = () => setGender(a.dataset.g));
   }
-  function renderGrid() {
+  function renderGrid(light) {
     const q = st.q;
     let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) &&
       (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
@@ -68,7 +68,7 @@
     const g = $('#grid'); g.innerHTML = '';
     if (!l.length) g.innerHTML = '<p class="empty">' + esc(t('empty.nomatch')) + '</p>';
     l.forEach(p => g.append(mkCard(p)));
-    renderFeatured(); renderArrivals();
+    if (!light) { renderFeatured(); renderArrivals(); }
   }
   function renderFeatured() {
     const box = $('#featGrid'), sec = $('#featured'); if (!box) return;
@@ -498,7 +498,7 @@
   };
 
   // small public API for assets/js/extras.js (wishlist, compare, quiz, filters ...)
-  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid, open, close, selectIdx };
+  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx };
 
   // ---------- boot ----------
   applyLang();

@@ -19,6 +19,8 @@
     };
     const byId = id => st.products.find(p => p.id === +id);
     const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+    const langHooks = []; const onLang = fn => langHooks.push(fn);
+    new MutationObserver(() => langHooks.forEach(f => f())).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
     // ================= 1. Wishlist =================
     let wish = store.get('wish', []).filter(id => byId(id));
@@ -63,8 +65,43 @@
     // keep hearts in sync whenever cards are re-rendered
     ['#grid', '#featGrid'].forEach(s => { const el = $(s); if (el) new MutationObserver(paintHearts).observe(el, { childList: true }); });
     paintHearts(); renderWish();
-    // re-translate on language switch
-    new MutationObserver(() => { renderWish(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    onLang(renderWish);
+
+    // ================= 2. Filters & sort =================
+    Object.assign(TXE.en, { fKind: 'Kind', fAll: 'All', fPrice: 'Up to', fTag: 'Tag', fSaved: '♡ Saved only', fClear: 'Clear filters', fShow: '{n} products' });
+    Object.assign(TXE.bn, { fKind: 'ধরন', fAll: 'সব', fPrice: 'সর্বোচ্চ দাম', fTag: 'ট্যাগ', fSaved: '♡ শুধু পছন্দের', fClear: 'ফিল্টার মুছুন', fShow: '{n}টি পণ্য' });
+    const maxP = Math.max(10, Math.ceil(Math.max(...st.products.map(p => p.price)) / 10) * 10);
+    const F = { kind: '', tag: '', saved: false, max: maxP };
+    $('.shop-head').insertAdjacentHTML('afterend',
+      '<div class="filters" id="filters"><div class="fgroup"><span class="fl" id="flKind"></span><div class="chips" id="fKinds"></div></div>' +
+      '<div class="fgroup"><span class="fl" id="flTag"></span><div class="chips" id="fTags"></div></div>' +
+      '<div class="fgroup"><label class="fl" for="fPrice" id="flPrice"></label><input type="range" id="fPrice" min="10" max="' + maxP + '" step="5" value="' + maxP + '"><b id="fPriceV"></b></div>' +
+      '<div class="fgroup"><button class="chip" id="fSaved"></button><button class="chip clear" id="fClear"></button><span class="muted" id="fCount"></span></div></div>');
+    const kinds = [...new Set(st.products.map(p => p.type))], tags = ['New', 'Bestseller', 'Premium', 'Sale'].filter(x => st.products.some(p => p.tag === x));
+    const chip = (v, label, active, attr) => '<button class="chip' + (active ? ' on' : '') + '" data-' + attr + '="' + esc(v) + '">' + esc(label) + '</button>';
+    function paintFilters() {
+      $('#flKind').textContent = X('fKind'); $('#flTag').textContent = X('fTag'); $('#flPrice').textContent = X('fPrice');
+      $('#fKinds').innerHTML = chip('', X('fAll'), !F.kind, 'k') + kinds.map(k => chip(k, tname(k), F.kind === k, 'k')).join('');
+      $('#fTags').innerHTML = chip('', X('fAll'), !F.tag, 'g') + tags.map(g => chip(g, V.tag(g), F.tag === g, 'g')).join('');
+      $('#fPriceV').textContent = money(F.max); $('#fSaved').textContent = X('fSaved'); $('#fSaved').classList.toggle('on', F.saved); $('#fClear').textContent = X('fClear');
+      const dirty = F.kind || F.tag || F.saved || F.max < maxP; $('#fClear').hidden = !dirty;
+      updateCount();
+    }
+    function updateCount() { $('#fCount').textContent = X('fShow').replace('{n}', $$('#grid .card').length); }
+    function applyFilter() {
+      st.pass = p => (!F.kind || p.type === F.kind) && (!F.tag || p.tag === F.tag) && p.price <= F.max && (!F.saved || inWish(p.id));
+      V.renderGrid(); paintFilters();
+    }
+    on($('#filters'), 'click', e => {
+      const k = e.target.closest('[data-k]'), g = e.target.closest('[data-g]');
+      if (k) { F.kind = k.dataset.k; applyFilter(); }
+      else if (g) { F.tag = g.dataset.g; applyFilter(); }
+      else if (e.target.closest('#fSaved')) { F.saved = !F.saved; applyFilter(); }
+      else if (e.target.closest('#fClear')) { F.kind = ''; F.tag = ''; F.saved = false; F.max = maxP; $('#fPrice').value = maxP; applyFilter(); }
+    });
+    on($('#fPrice'), 'input', e => { F.max = +e.target.value; applyFilter(); });
+    new MutationObserver(updateCount).observe($('#grid'), { childList: true });
+    onLang(paintFilters); paintFilters();
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();

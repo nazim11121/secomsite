@@ -14,3 +14,16 @@
 .wi-t{display:grid;gap:2px;font-size:.9rem}
 .wi-a{display:grid;gap:6px;justify-items:end}
 #wishItems{overflow:auto;flex:1}
+
+/* --- 2. filters --- */
+.filters{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:16px 0 4px;padding:12px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px}
+.fgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--a)}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.chip.clear{color:#ef4444}
+#fPrice{width:140px;accent-color:var(--a)}
+#fCount{font-size:.82rem}
+@media(max-width:640px){.filters{gap:10px}.fgroup{width:100%}#fPrice{flex:1}}
