@@ -95,6 +95,17 @@ module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATU
     return send(r.changes ? 200 : 404, r.changes ? { ok: true } : { error: 'Offer not found.' });
   }
 
+  if (action === 'admin_tickets' && req.method === 'GET')
+    return send(200, d.prepare("SELECT id,kind,name,phone,email,order_no,message,status,created FROM tickets ORDER BY (status='new') DESC, id DESC LIMIT 500").all());
+  if (action === 'admin_ticket_status' && req.method === 'POST') {
+    const i = await readBody(req, 1e4), st = ['new', 'done'].includes(i.status) ? i.status : 'new', r = d.prepare('UPDATE tickets SET status=? WHERE id=?').run(st, Math.round(+i.id) || 0);
+    return send(r.changes ? 200 : 404, r.changes ? { ok: true } : { error: 'Message not found.' });
+  }
+  if (action === 'admin_ticket_delete' && req.method === 'POST') {
+    const r = d.prepare('DELETE FROM tickets WHERE id=?').run(Math.round(+(await readBody(req, 1e4)).id) || 0);
+    return send(r.changes ? 200 : 404, r.changes ? { ok: true } : { error: 'Message not found.' });
+  }
+
   if (action === 'admin_upload' && req.method === 'POST') {
     const i = await readBody(req, 8e6), m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(i.data || '');
     if (!m) return send(422, { error: 'Only JPG, PNG or WebP images.' });

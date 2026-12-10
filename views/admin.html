@@ -30,6 +30,7 @@
       <button data-tab="offers">Offers</button>
       <button data-tab="orders">Orders</button>
       <button data-tab="reviews">Reviews</button>
+      <button data-tab="tickets">Support</button>
     </nav>
     <div class="who"><a href="/" target="_blank" rel="noopener">View site ↗</a><span id="me"></span><button class="btn ghost sm" id="logout">Log out</button></div>
   </header>
@@ -68,6 +69,13 @@
     <div class="bar"><p class="muted grow">Messages shown in the scrolling strip under the home page banner. Only <b>active</b> offers show; lower order number comes first. With no offers at all the site shows automatic facts (prices, Sale count). If every offer is switched off, the strip is hidden.</p><button class="btn primary" id="addOffer">+ Add offer</button></div>
     <div class="table-wrap"><table class="tbl" id="otable"><thead><tr><th>Active</th><th>English text</th><th>বাংলা</th><th class="num">Order</th><th></th></tr></thead><tbody></tbody></table></div>
     <p class="muted" id="oempty" hidden>No offers yet. Add one, e.g. “Eid sale: 20% off all sarees”.</p>
+  </section>
+
+  <!-- Support messages (Contact page) -->
+  <section class="pane" id="pane-tickets" hidden>
+    <p class="muted">Complaints and support requests sent from the Contact page. Unresolved ones are listed first.</p>
+    <div class="table-wrap"><table class="tbl" id="ttable"><thead><tr><th>Status</th><th>Type</th><th>From</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" id="tempty" hidden>No messages yet.</p>
   </section>
 
   <!-- Orders -->

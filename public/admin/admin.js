@@ -38,7 +38,7 @@
   api('admin_me').then(j => showApp(j.email)).catch(() => showLogin());
 
   // ---- tabs
-  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.tab); if (b.dataset.tab === 'offers') loadOffers(); if (b.dataset.tab === 'orders') loadOrders(); if (b.dataset.tab === 'reviews') loadReviews(); };
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.tab); if (b.dataset.tab === 'offers') loadOffers(); if (b.dataset.tab === 'orders') loadOrders(); if (b.dataset.tab === 'reviews') loadReviews(); if (b.dataset.tab === 'tickets') loadTickets(); };
   async function loadAll() { await loadKinds(); await loadProducts(); }
 
   // ---- products
@@ -126,6 +126,16 @@
   function openKind(k) { const f = $('#kform'); f.reset(); $('#kerr').textContent = ''; $('#kttl').textContent = k ? 'Edit kind' : 'Add kind'; $('#kkey').readOnly = !!k; if (k) for (const x of ['key', 'en', 'bn', 'sizes', 'sort']) f[x].value = k[x] ?? ''; else f.sort.value = (st.kinds.reduce((m, x) => Math.max(m, x.sort), 0) + 1); $('#kdlg').showModal(); }
   $('#addKind').onclick = () => openKind(null); $('#kcancel').onclick = () => $('#kdlg').close();
   $('#kform').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('admin_type_save', { key: f.key.value, en: f.en.value, bn: f.bn.value, sizes: f.sizes.value, sort: f.sort.value }); $('#kdlg').close(); toast('Saved'); await loadKinds(); } catch (er) { $('#kerr').textContent = er.message; } };
+
+  // ---- support messages (Contact page)
+  async function loadTickets() {
+    const l = await api('admin_tickets'); st.tickets = l; $('#tempty').hidden = l.length > 0;
+    $('#ttable tbody').innerHTML = l.map(t => `<tr data-t="${t.id}"><td><label class="chk"><input type="checkbox" data-act="done" ${t.status === 'done' ? 'checked' : ''}> <span>${t.status === 'done' ? 'Resolved' : 'New'}</span></label></td><td>${esc(t.kind)}</td><td><b>${esc(t.name)}</b><br><a href="tel:${esc(t.phone)}">${esc(t.phone)}</a>${t.email ? '<br><a href="mailto:' + esc(t.email) + '">' + esc(t.email) + '</a>' : ''}${t.order_no ? '<br><small class="muted">Order ' + esc(t.order_no) + '</small>' : ''}</td><td style="white-space:pre-wrap;max-width:360px">${esc(t.message)}</td><td><small>${esc(t.created)}</small></td><td class="act"><button class="del" data-act="del">Delete</button></td></tr>`).join('');
+  }
+  $('#ttable').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const id = +b.closest('tr').dataset.t;
+    try { if (b.dataset.act === 'done') await api('admin_ticket_status', { id, status: b.checked ? 'done' : 'new' }); else if (b.dataset.act === 'del' && confirm('Delete this message?')) await api('admin_ticket_delete', { id }); else return; await loadTickets(); } catch (er) { toast(er.message); }
+  };
 
   // ---- offers (scrolling strip on the home page)
   async function loadOffers() { st.offers = await api('admin_offers'); renderOffers(); }
