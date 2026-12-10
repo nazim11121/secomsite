@@ -129,6 +129,70 @@
         if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) showGal(gIdx + (dx < 0 ? 1 : -1)); x0 = null;
       });
     }
+
+    // ================= 4. Style quiz =================
+    Object.assign(TXE.en, {
+      quizBtn: '✨ Find my style', qTitle: 'Find my style', qWho: 'Who is it for?', qOcc: 'What is the occasion?', qBud: 'Your budget?',
+      women: 'Women', men: 'Men', kids: 'Kids', everyday: 'Everyday', office: 'Office', party: 'Party', wedding: 'Wedding', eid: 'Eid / Festive',
+      b1: 'Under $50', b2: '$50 – $100', b3: '$100 and up', b0: 'Any budget', qBack: '← Back', qRes: 'Picked for you', qNear: 'No exact match in that budget, so these are the closest picks.',
+      qAgain: 'Start over', qShop: 'See the whole collection', qNone: 'Nothing to show for this choice yet.', step: 'Step {n} of 3'
+    });
+    Object.assign(TXE.bn, {
+      quizBtn: '✨ আমার স্টাইল খুঁজুন', qTitle: 'আমার স্টাইল খুঁজুন', qWho: 'কার জন্য?', qOcc: 'কোন উপলক্ষে?', qBud: 'বাজেট কত?',
+      women: 'মহিলা', men: 'পুরুষ', kids: 'শিশু', everyday: 'প্রতিদিনের', office: 'অফিস', party: 'পার্টি', wedding: 'বিয়ে', eid: 'ঈদ / উৎসব',
+      b1: '$৫০ এর নিচে', b2: '$৫০ – $১০০', b3: '$১০০ এর বেশি', b0: 'যেকোনো বাজেট', qBack: '← পিছনে', qRes: 'আপনার জন্য বাছাই', qNear: 'এই বাজেটে হুবহু মিল নেই, তাই সবচেয়ে কাছের পণ্যগুলো দেখানো হলো।',
+      qAgain: 'আবার শুরু করুন', qShop: 'পুরো কালেকশন দেখুন', qNone: 'এই পছন্দে এখনও কিছু নেই।', step: 'ধাপ {n} / ৩'
+    });
+    // how well each kind of product suits each occasion (0 = not at all). Heuristic, edit freely.
+    const OCC = {
+      everyday: { tshirt: 3, shirt: 2, frock: 2, dress: 1 },
+      office: { shirt: 3, suit: 3, threepiece: 2, dress: 2 },
+      party: { dress: 3, frock: 3, saree: 2, suit: 2, threepiece: 1, bag: 1 },
+      wedding: { saree: 3, threepiece: 3, suit: 3, panjabi: 3, frock: 2, dress: 1, bag: 1 },
+      eid: { panjabi: 3, threepiece: 3, burkha: 3, saree: 2, frock: 2, shirt: 1 }
+    };
+    const BUD = { b1: [0, 50], b2: [50, 100], b3: [100, 1e9], b0: [0, 1e9] };
+    const Q = { who: '', occ: '', bud: '' };
+    $('.hero .cta').insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" id="quizBtn"></button>');
+    $('#studio').insertAdjacentHTML('beforebegin', '<div class="modal" id="quiz" hidden><div class="crop-box quiz-box"><button type="button" class="close" data-qclose>✕</button><div id="quizBody"></div></div></div>');
+    const opt = (key, label, group) => '<button type="button" class="qopt" data-q="' + group + '" data-v="' + key + '">' + esc(label) + '</button>';
+    function quizStep() {
+      const b = $('#quizBody'), step = !Q.who ? 1 : !Q.occ ? 2 : !Q.bud ? 3 : 4;
+      const dots = n => '<div class="qdots">' + [1, 2, 3].map(i => '<i class="' + (i <= n ? 'on' : '') + '"></i>').join('') + '</div>';
+      if (step === 1) b.innerHTML = '<h3>' + esc(X('qTitle')) + '</h3>' + dots(1) + '<p class="muted">' + esc(X('step').replace('{n}', 1)) + '</p><h4>' + esc(X('qWho')) + '</h4><div class="qopts">' + ['women', 'men', 'kids'].map(k => opt(k, X(k), 'who')).join('') + '</div>';
+      else if (step === 2) b.innerHTML = '<h3>' + esc(X('qTitle')) + '</h3>' + dots(2) + '<p class="muted">' + esc(X('step').replace('{n}', 2)) + '</p><h4>' + esc(X('qOcc')) + '</h4><div class="qopts">' + Object.keys(OCC).map(k => opt(k, X(k), 'occ')).join('') + '</div><button type="button" class="linkbtn" data-qback>' + esc(X('qBack')) + '</button>';
+      else if (step === 3) b.innerHTML = '<h3>' + esc(X('qTitle')) + '</h3>' + dots(3) + '<p class="muted">' + esc(X('step').replace('{n}', 3)) + '</p><h4>' + esc(X('qBud')) + '</h4><div class="qopts">' + ['b1', 'b2', 'b3', 'b0'].map(k => opt(k, X(k), 'bud')).join('') + '</div><button type="button" class="linkbtn" data-qback>' + esc(X('qBack')) + '</button>';
+      else quizResult(b);
+      $('#quizBtn').textContent = X('quizBtn');
+    }
+    function quizResult(b) {
+      const aff = OCC[Q.occ] || {}, [lo, hi] = BUD[Q.bud] || BUD.b0;
+      const pool = st.products.filter(p => p.gender === Q.who && p.img);
+      let inBud = pool.filter(p => p.price >= lo && p.price < hi), near = false;
+      let list = inBud.filter(p => (aff[p.type] || 0) > 0);
+      if (list.length < 3) { // relax: keep the occasion, take the closest prices
+        near = true; const mid = (lo + Math.min(hi, lo + 100)) / 2;
+        list = pool.filter(p => (aff[p.type] || 0) > 0).sort((x, y) => Math.abs(x.price - mid) - Math.abs(y.price - mid)).slice(0, 6);
+      }
+      const score = p => (aff[p.type] || 0) + (p.tag === 'Bestseller' ? 1 : p.tag === 'New' ? .5 : 0) + (p.ra || 0) / 5;
+      list = [...list].sort((x, y) => score(y) - score(x)).slice(0, 6);
+      b.innerHTML = '<h3>' + esc(X('qRes')) + '</h3><p class="muted">' + esc(X(Q.who)) + ' · ' + esc(X(Q.occ)) + ' · ' + esc(X(Q.bud)) + '</p>' +
+        (near && list.length ? '<p class="hint">' + esc(X('qNear')) + '</p>' : '') +
+        (list.length ? '<div class="grid qgrid" id="qGrid"></div>' : '<p class="muted">' + esc(X('qNone')) + '</p>') +
+        '<div class="qfoot"><button type="button" class="btn ghost" data-qagain>' + esc(X('qAgain')) + '</button><button type="button" class="btn primary" data-qshop>' + esc(X('qShop')) + '</button></div>';
+      const g = $('#qGrid'); if (g) list.forEach(p => g.append(V.mkCard(p)));
+      paintHearts();
+    }
+    on($('#quizBtn'), 'click', () => { Q.who = Q.occ = Q.bud = ''; quizStep(); open($('#quiz')); });
+    on($('#quiz'), 'click', e => {
+      if (e.target.id === 'quiz' || e.target.closest('[data-qclose]')) return close($('#quiz'));
+      const o = e.target.closest('.qopt'); if (o) { Q[o.dataset.q] = o.dataset.v; return quizStep(); }
+      if (e.target.closest('[data-qback]')) { if (Q.occ) Q.occ = ''; else Q.who = ''; Q.bud = ''; return quizStep(); }
+      if (e.target.closest('[data-qagain]')) { Q.who = Q.occ = Q.bud = ''; return quizStep(); }
+      if (e.target.closest('[data-qshop]')) { close($('#quiz')); const sec = $('#shop'); sec && sec.scrollIntoView({ behavior: 'smooth' }); }
+    });
+    onLang(() => { $('#quizBtn').textContent = X('quizBtn'); if (!$('#quiz').hidden) quizStep(); });
+    $('#quizBtn').textContent = X('quizBtn');
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();
