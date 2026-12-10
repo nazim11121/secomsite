@@ -31,6 +31,6 @@ export function ordersResponse(request, lang = 'en') {
     'if(!u||!u.phone){g.hidden=false;document.getElementById("odLogin").onclick=function(){var b=document.getElementById("loginBtn");if(b)b.click()};return}' +
     'm.hidden=false;var h=document.getElementById("odHi");h.textContent=h.dataset.hi+" "+u.phone.slice(0,3)+"•••"+u.phone.slice(-3);' +
     'var d=new Date(Date.now()-2*864e5);document.getElementById("odDate").textContent=d.toLocaleDateString("' + (bn ? 'bn-BD' : 'en-GB') + '",{day:"numeric",month:"short",year:"numeric"});' +
-    'document.getElementById("odNo").textContent="#DEMO-"+(u.phone.slice(-4)||"1001");})();</script>';
+    'document.getElementById("odNo").textContent="#DEMO-"+(u.phone.slice(-4)||"1001");})();window.addEventListener("pageshow",function(e){if(e.persisted&&!localStorage.getItem("vestia_user"))location.reload()});</script>';
   return contentPage({ origin, lang, path: pre + '/orders', alt: { en: '/orders', bn: '/bn/orders' }, title: t.title, desc: t.h, noindex: true, body, scripts, links: ['/assets/css/orders.css'], mainClass: 'orders' });
 }

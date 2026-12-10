@@ -58,7 +58,8 @@
     $('#lgResend').onclick = () => { toast(t('login.sent')); startTimer(); boxes().forEach(b => { b.value = ''; }); boxes()[0].focus(); };
 
     // logged-in view
-    $('#lgOut').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } paintBtn(); close(modal); toast(t('login.byebye')); };
+    $('#lgOut').onclick = () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) { } clearInterval(tick); paintBtn(); close(modal); location.replace(home()); };
+    window.addEventListener('storage', e => { if (e.key === KEY && !e.newValue) { paintBtn(); if (location.pathname.replace(/\/$/, '').endsWith('/orders')) location.replace(home()); } });
 
     paintBtn(); document.addEventListener('vestia:lang', paintBtn);
     const lb = $('#langBtn'); if (lb) lb.addEventListener('click', () => setTimeout(paintBtn, 0));
