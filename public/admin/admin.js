@@ -62,7 +62,7 @@
   }
   $('#gtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.g = b.dataset.g; PG.p = 1; $$('#gtabs button').forEach(x => x.classList.toggle('on', x === b)); renderProducts(); };
   ['pq', 'pkind', 'pstatus'].forEach(id => $('#' + id).oninput = () => { PG.p = 1; renderProducts(); });
-  const save = async (p, patch) => api('admin_product_save', { id: p.id, name: p.name, name_bn: p.name_bn, gender: p.gender, type: p.type, price: p.price, tag: p.tag, img: p.img, featured: !!p.featured, active: !!p.active, sort: p.sort, ...patch });
+  const save = async (p, patch) => api('admin_product_save', { id: p.id, name: p.name, name_bn: p.name_bn, gender: p.gender, type: p.type, price: p.price, tag: p.tag, img: p.img, images: p.images ? p.images.split('|').filter(Boolean) : [], featured: !!p.featured, active: !!p.active, sort: p.sort, ...patch });
   $('#ptable').onclick = async e => {
     const b = e.target.closest('button[data-act]'); if (!b) return; const p = st.products.find(x => x.id === +b.closest('tr').dataset.id), act = b.dataset.act;
     try {
@@ -75,11 +75,25 @@
   const fill = () => { $('#ptype').innerHTML = st.kinds.map(k => `<option value="${esc(k.key)}">${esc(k.en)}</option>`).join(''); $('#pkind').innerHTML = '<option value="">All kinds</option>' + st.kinds.map(k => `<option value="${esc(k.key)}">${esc(k.en)}</option>`).join(''); };
   const prev = () => { const v = $('#iimg').value.trim(); $('#iprev').innerHTML = v ? `<img src="/${esc(v)}" alt="" onerror="this.parentNode.innerHTML='<span>Not found</span>'">` : '<span>No image</span>'; };
   $('#iimg').oninput = prev;
+  // extra gallery photos (up to 4)
+  let gal = [];
+  function renderGal() {
+    $('#gal').innerHTML = gal.map((g, k) => '<div class="gi"><img src="/' + esc(g) + '" alt=""><button type="button" data-gdel="' + k + '" aria-label="Remove">✕</button></div>').join('');
+    $('#gadd').hidden = gal.length >= 4;
+  }
+  $('#gal').onclick = e => { const b = e.target.closest('[data-gdel]'); if (b) { gal.splice(+b.dataset.gdel, 1); renderGal(); } };
+  $('#gfile').onchange = e => {
+    const file = e.target.files[0]; if (!file) return; if (file.size > 5e6) { $('#perr').textContent = 'Image is larger than 5 MB.'; return; }
+    const r = new FileReader(); r.onload = async () => {
+      try { $('#perr').textContent = 'Uploading…'; const j = await api('admin_upload', { name: file.name, data: r.result }); gal.push(j.path); renderGal(); $('#perr').textContent = ''; }
+      catch (er) { $('#perr').textContent = er.message; }
+    }; r.readAsDataURL(file); e.target.value = '';
+  };
   function openProduct(p) {
     const f = $('#pform'); f.reset(); $('#perr').textContent = ''; $('#pttl').textContent = p ? 'Edit product' : 'Add product'; f.dataset.id = p ? p.id : '';
     if (p) { for (const k of ['name', 'name_bn', 'gender', 'type', 'price', 'tag', 'sort', 'img']) f[k].value = p[k] ?? ''; f.featured.checked = !!p.featured; f.active.checked = !!p.active; }
     else { f.gender.value = ['women', 'men', 'kids'].includes(st.g) ? st.g : 'women'; f.active.checked = true; }
-    prev(); $('#pdlg').showModal();
+    gal = p && p.images ? p.images.split('|').filter(Boolean) : []; renderGal(); prev(); $('#pdlg').showModal();
   }
   $('#addProduct').onclick = () => openProduct(null);
   $('#pcancel').onclick = () => $('#pdlg').close();
@@ -93,7 +107,7 @@
   $('#pform').onsubmit = async e => {
     e.preventDefault(); const f = e.target;
     try {
-      await api('admin_product_save', { id: +f.dataset.id || 0, name: f.name.value, name_bn: f.name_bn.value, gender: f.gender.value, type: f.type.value, price: f.price.value, tag: f.tag.value, sort: f.sort.value, img: f.img.value.trim(), featured: f.featured.checked, active: f.active.checked });
+      await api('admin_product_save', { id: +f.dataset.id || 0, name: f.name.value, name_bn: f.name_bn.value, gender: f.gender.value, type: f.type.value, price: f.price.value, tag: f.tag.value, sort: f.sort.value, img: f.img.value.trim(), images: gal, featured: f.featured.checked, active: f.active.checked });
       $('#pdlg').close(); toast('Saved'); await loadProducts();
     } catch (er) { $('#perr').textContent = er.message; }
   };

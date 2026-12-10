@@ -21,7 +21,7 @@ function db() {
   // migration: admin-managed columns
   const cols = _db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
   const migrated = !cols.includes('name_bn');
-  for (const [c, def] of [['name_bn', "TEXT DEFAULT ''"], ['active', 'INTEGER DEFAULT 1'], ['featured', 'INTEGER DEFAULT 0'], ['sort', 'INTEGER DEFAULT 0']])
+  for (const [c, def] of [['name_bn', "TEXT DEFAULT ''"], ['active', 'INTEGER DEFAULT 1'], ['featured', 'INTEGER DEFAULT 0'], ['sort', 'INTEGER DEFAULT 0'], ['images', "TEXT DEFAULT ''"]])
     if (!cols.includes(c)) _db.exec(`ALTER TABLE products ADD COLUMN ${c} ${def}`);
   // first run only: seed products from data/catalog.json. After that the database is the source of truth (admin panel).
   if (_db.prepare('SELECT COUNT(*) c FROM products').get().c === 0) {
@@ -89,7 +89,7 @@ function products() {
   const heads = readJson('heads.json'), tryon = readJson('tryon.json');
   const rows = db().prepare(`SELECT p.*, COALESCE(r.c,0) rc, COALESCE(r.a,0) ra FROM products p
     LEFT JOIN (SELECT product_id, COUNT(*) c, ROUND(AVG(rating),1) a FROM reviews GROUP BY product_id) r ON r.product_id=p.id WHERE p.active=1 ORDER BY p.sort, p.id`).all();
-  return rows.map(({ name_bn, active, sort, ...r }) => { const k = path.basename(r.img), t = tryon[k]; return { ...r, bn: name_bn || '', featured: !!r.featured, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; });
+  return rows.map(({ name_bn, active, sort, images, ...r }) => { const k = path.basename(r.img), t = tryon[k]; return { ...r, imgs: images ? images.split('|').filter(Boolean) : [], bn: name_bn || '', featured: !!r.featured, head: heads[k] ?? null, local: !!t?.ok, cloth: !!t?.cloth, mask: t?.ok ? 'assets/img/masks/' + k.replace(/.[^.]+$/, '') + '.png' : '' }; });
 }
 
 async function handle(req, res) {

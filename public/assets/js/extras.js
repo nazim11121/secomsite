@@ -102,6 +102,33 @@
     on($('#fPrice'), 'input', e => { F.max = +e.target.value; applyFilter(); });
     new MutationObserver(updateCount).observe($('#grid'), { childList: true });
     onLang(paintFilters); paintFilters();
+
+    // ================= 3. Product photo gallery =================
+    $('#photoFrame').insertAdjacentHTML('afterend', '<div class="pgal" id="pgal" hidden></div>');
+    let gIdx = 0;
+    const gList = () => (st.cur ? [st.cur.img, ...(st.cur.imgs || [])].filter(Boolean) : []);
+    function paintGal() {
+      const l = gList(), box = $('#pgal'); box.hidden = l.length < 2;
+      box.innerHTML = l.length < 2 ? '' : l.map((src, k) => '<button type="button" class="gt' + (k === gIdx ? ' on' : '') + '" data-k="' + k + '"><img src="/' + esc(src) + '" alt=""></button>').join('');
+    }
+    function showGal(i) {
+      const l = gList(); if (l.length < 2) return; gIdx = (i + l.length) % l.length;
+      if (st.result) $('#stBack').click();
+      const im = $('#photoFrame img.big'); if (im) im.src = l[gIdx];
+      paintGal();
+    }
+    on($('#pgal'), 'click', e => { const b = e.target.closest('.gt'); if (b) showGal(+b.dataset.k); });
+    new MutationObserver(() => { gIdx = 0; paintGal(); }).observe($('#spName'), { childList: true, characterData: true, subtree: true });
+    if (st.cur) { paintGal(); syncModalHeart(); } // product already open from a #p=ID link
+    { // swipe left/right on the photo (only when not zoomed in)
+      let x0 = null, y0 = 0; const fr = $('#photoFrame');
+      fr.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+      fr.addEventListener('touchend', e => {
+        if (x0 === null || gList().length < 2) return; const im = $('#photoFrame img.big'); if (im && im.style.transform) { x0 = null; return; }
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) showGal(gIdx + (dx < 0 ? 1 : -1)); x0 = null;
+      });
+    }
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();

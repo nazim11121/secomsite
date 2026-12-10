@@ -27,3 +27,9 @@
 #fPrice{width:140px;accent-color:var(--a)}
 #fCount{font-size:.82rem}
 @media(max-width:640px){.filters{gap:10px}.fgroup{width:100%}#fPrice{flex:1}}
+
+/* --- 3. gallery --- */
+.pgal{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.gt{flex:0 0 auto;width:58px;height:72px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--bg2);cursor:pointer;opacity:.75;transition:.15s}
+.gt img{width:100%;height:100%;object-fit:cover;display:block}
+.gt.on{border-color:var(--a);opacity:1}
