@@ -44,3 +44,7 @@
 /* equal breathing room above and below the strip */
 .hero{min-height:0;padding-bottom:0}
 .marquee{margin:clamp(24px,4.5vw,48px) 0 clamp(24px,4.5vw,48px)}
+/* tighter spacing under the buttons */
+.hero-chips{margin-top:14px;gap:6px}
+.hero-chips li{padding:5px 11px;font-size:.78rem}
+@media(max-width:860px){.hero{gap:14px}.hero-art{margin-top:0}}
