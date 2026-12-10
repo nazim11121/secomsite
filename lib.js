@@ -17,7 +17,8 @@ function db() {
   _db.exec(`CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY, name TEXT, gender TEXT, type TEXT, price REAL, c1 TEXT, c2 TEXT, pattern TEXT, tag TEXT, img TEXT);
     CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER NOT NULL, name TEXT, rating INTEGER, body TEXT, created TEXT DEFAULT (datetime('now')));
     CREATE INDEX IF NOT EXISTS rv_p ON reviews(product_id);
-    CREATE TABLE IF NOT EXISTS types (key TEXT PRIMARY KEY, en TEXT NOT NULL, bn TEXT DEFAULT '', sizes TEXT DEFAULT '', sort INTEGER DEFAULT 0);`);
+    CREATE TABLE IF NOT EXISTS types (key TEXT PRIMARY KEY, en TEXT NOT NULL, bn TEXT DEFAULT '', sizes TEXT DEFAULT '', sort INTEGER DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, text_bn TEXT DEFAULT '', active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0);`);
   // migration: admin-managed columns
   const cols = _db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
   const migrated = !cols.includes('name_bn');
@@ -235,4 +236,5 @@ async function vton(req, send, d, ip) {
 }
 
 const types = () => db().prepare('SELECT key,en,bn,sizes FROM types ORDER BY sort,key').all();
-module.exports = { handle, products, types, PUB };
+const offers = () => db().prepare('SELECT id,text,text_bn,active,sort FROM offers ORDER BY sort,id').all();
+module.exports = { handle, products, types, offers, PUB };

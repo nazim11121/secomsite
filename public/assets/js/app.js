@@ -21,6 +21,7 @@
     $$('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
     $$('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
     $$('#langBtn [data-l]').forEach(e => e.classList.toggle('on', e.dataset.l === st.lang));
+    $$('.mq-track span[data-en]').forEach(e => e.textContent = (st.lang === 'bn' && e.dataset.bn) || e.dataset.en);
     if ($('#tryBtn')) $('#tryBtn').textContent = t(st.tried ? 'again' : 'try');
     if (st.products.length) { renderHome(); renderGrid(); renderCart(); loadHomeReviews(); if (!$('#studio').hidden && st.cur) fillStudioText(); }
   }

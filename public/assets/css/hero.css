@@ -41,3 +41,6 @@
 @media(max-width:860px){.hero{min-height:0}.hero-chips{justify-content:center}.hero-art{margin-top:8px}.hero-float{left:6%}.hb1,.hb2{width:340px;height:340px}.hb3{display:none}}
 @media(max-width:420px){.hero-float{font-size:.78rem;padding:8px 12px}.tile:nth-child(1){transform:rotate(-2.5deg)}.tile:nth-child(2){transform:rotate(2deg)}.tile:nth-child(3){transform:rotate(-1.5deg)}}
 @media(prefers-reduced-motion:reduce){.hb,.tile,.hero-float,.hero h1 em,.hero .eyebrow .dot,.mq-track,.hero-copy>*{animation:none}.mq-track{flex-wrap:wrap;width:auto;justify-content:center}}
+/* equal breathing room above and below the strip */
+.hero{min-height:0;padding-bottom:0}
+.marquee{margin:clamp(24px,4.5vw,48px) 0 clamp(24px,4.5vw,48px)}

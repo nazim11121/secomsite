@@ -38,7 +38,7 @@
   api('admin_me').then(j => showApp(j.email)).catch(() => showLogin());
 
   // ---- tabs
-  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.tab); if (b.dataset.tab === 'orders') loadOrders(); if (b.dataset.tab === 'reviews') loadReviews(); };
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.tab); if (b.dataset.tab === 'offers') loadOffers(); if (b.dataset.tab === 'orders') loadOrders(); if (b.dataset.tab === 'reviews') loadReviews(); };
   async function loadAll() { await loadKinds(); await loadProducts(); }
 
   // ---- products
@@ -126,6 +126,22 @@
   function openKind(k) { const f = $('#kform'); f.reset(); $('#kerr').textContent = ''; $('#kttl').textContent = k ? 'Edit kind' : 'Add kind'; $('#kkey').readOnly = !!k; if (k) for (const x of ['key', 'en', 'bn', 'sizes', 'sort']) f[x].value = k[x] ?? ''; else f.sort.value = (st.kinds.reduce((m, x) => Math.max(m, x.sort), 0) + 1); $('#kdlg').showModal(); }
   $('#addKind').onclick = () => openKind(null); $('#kcancel').onclick = () => $('#kdlg').close();
   $('#kform').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('admin_type_save', { key: f.key.value, en: f.en.value, bn: f.bn.value, sizes: f.sizes.value, sort: f.sort.value }); $('#kdlg').close(); toast('Saved'); await loadKinds(); } catch (er) { $('#kerr').textContent = er.message; } };
+
+  // ---- offers (scrolling strip on the home page)
+  async function loadOffers() { st.offers = await api('admin_offers'); renderOffers(); }
+  function renderOffers() {
+    $('#oempty').hidden = st.offers.length > 0;
+    $('#otable tbody').innerHTML = st.offers.map(o => `<tr data-o="${o.id}"><td><label class="chk"><input type="checkbox" data-act="tog" ${o.active ? 'checked' : ''}> <span>${o.active ? 'Active' : 'Inactive'}</span></label></td><td>${esc(o.text)}</td><td>${esc(o.text_bn) || '<span class="muted">—</span>'}</td><td class="num">${o.sort}</td><td class="act"><button data-act="edit">Edit</button><button class="del" data-act="del">Delete</button></td></tr>`).join('');
+  }
+  $('#otable').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const o = st.offers.find(x => x.id === +b.closest('tr').dataset.o);
+    if (b.dataset.act === 'tog') { try { await api('admin_offer_save', { ...o, active: b.checked }); toast(b.checked ? 'Offer is live' : 'Offer hidden'); } catch (er) { toast(er.message); } await loadOffers(); }
+    else if (b.dataset.act === 'edit') openOffer(o);
+    else if (b.dataset.act === 'del' && confirm('Delete this offer?')) { try { await api('admin_offer_delete', { id: o.id }); toast('Deleted'); await loadOffers(); } catch (er) { toast(er.message); } }
+  };
+  function openOffer(o) { const f = $('#oform'); f.reset(); $('#oerr').textContent = ''; $('#ottl').textContent = o ? 'Edit offer' : 'Add offer'; f.id.value = o ? o.id : ''; if (o) { f.text.value = o.text; f.text_bn.value = o.text_bn || ''; f.sort.value = o.sort; f.active.checked = !!o.active; } else { f.sort.value = (st.offers || []).reduce((m, x) => Math.max(m, x.sort), 0) + 1; f.active.checked = true; } $('#odlg').showModal(); }
+  $('#addOffer').onclick = () => openOffer(null); $('#ocancel').onclick = () => $('#odlg').close();
+  $('#oform').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('admin_offer_save', { id: f.id.value, text: f.text.value, text_bn: f.text_bn.value, sort: f.sort.value, active: f.active.checked }); $('#odlg').close(); toast('Saved'); await loadOffers(); } catch (er) { $('#oerr').textContent = er.message; } };
 
   // ---- orders
   async function loadOrders() { try { st.orders = await api('admin_orders'); } catch (e) { return; } renderOrders(); }
