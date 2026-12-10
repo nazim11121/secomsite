@@ -43,6 +43,11 @@ export function shopPage(o) {
       const hp = all.find((p) => p.gender === g && p.img); if (!hp) return '';
       return '<a class="tile" href="#shop" data-g="' + g + '"><img class="ld" ' + imgAttrs(hp.img, '(max-width:520px) 45vw, 260px', [384, 640]) + ' alt="' + esc(GN[lang][g] + ' – ' + (kinds[hp.type] || hp.type)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '><span>' + GN[lang][g] + '</span></a>';
     }).join('') + '</div>')
+    .replace('<div class="marquee" id="marquee" aria-hidden="true"></div>', () => {
+      let names = []; try { names = lib().types().filter((t) => all.some((p) => p.type === t.key)).map((t) => (lang === 'bn' && t.bn ? t.bn : t.en)); } catch (e) { /* strip is decorative */ }
+      const row = names.map((n) => '<span>' + esc(n) + '</span>').join('');
+      return names.length ? '<div class="marquee" aria-hidden="true"><div class="mq-track">' + row + row + '</div></div>' : '';
+    })
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
     .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (lang === 'bn' ? '/bn' : '/') + '"');
