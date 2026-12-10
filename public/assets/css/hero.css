@@ -50,3 +50,7 @@
 @media(max-width:860px){.hero{gap:14px}.hero-art{margin-top:0}}
 /* full-bleed backgrounds use 100vw, which is wider than the page when a classic scrollbar is shown: never let that create a horizontal scrollbar */
 main#top,body{overflow-x:clip}
+/* compact vertical rhythm */
+.lead{margin-bottom:20px}
+.hero-chips{margin-top:10px}
+.marquee{margin:clamp(14px,2.6vw,26px) 0 clamp(14px,2.6vw,26px)}
