@@ -17,15 +17,16 @@ export function ordersResponse(request, lang = 'en') {
   const p = all.find((x) => x.featured && x.img) || all.find((x) => x.img) || all[0];
   const tRow = p && types.find((x) => x.key === p.type), DEF = { women: 'M', men: 'M', kids: '4-5Y' };
   const size = p ? (tRow && tRow.sizes ? tRow.sizes.split(',')[0].trim() : DEF[p.gender] || '') : '';
+  const money = (v) => (bn ? '৳' + Math.round(v * 128).toLocaleString('bn-BD') : '$' + Math.round(v)); // same USD→BDT rate as app.js
   const name = p ? ((bn && p.bn) || p.name) : '';
   const stepsHtml = t.steps.map((s, i) => '<li class="' + (i < 2 ? 'done' : i === 2 ? 'done now' : '') + '"><i></i><span>' + esc(s) + '</span></li>').join('');
-  const item = p ? '<div class="od-item"><a class="od-pic" href="' + pre + '/p/' + p.id + '">' + (p.img ? '<img ' + imgAttrs(p.img, '96px', [256]) + ' alt="' + esc(name) + '">' : '') + '</a><div class="od-info"><h3><a href="' + pre + '/p/' + p.id + '">' + esc(name) + '</a></h3><p>' + esc((GN[lang][p.gender] || p.gender) + ' · ' + (tRow ? (bn && tRow.bn ? tRow.bn : tRow.en) : p.type)) + (size ? ' · ' + t.size + ': ' + esc(size) : '') + ' · ' + t.qty + ': 1</p></div><b class="od-price">$' + Math.round(p.price) + '</b></div>' : '';
+  const item = p ? '<div class="od-item"><a class="od-pic" href="' + pre + '/p/' + p.id + '">' + (p.img ? '<img ' + imgAttrs(p.img, '96px', [256]) + ' alt="' + esc(name) + '">' : '') + '</a><div class="od-info"><h3><a href="' + pre + '/p/' + p.id + '">' + esc(name) + '</a></h3><p>' + esc((GN[lang][p.gender] || p.gender) + ' · ' + (tRow ? (bn && tRow.bn ? tRow.bn : tRow.en) : p.type)) + (size ? ' · ' + t.size + ': ' + esc(size) : '') + ' · ' + t.qty + ': ' + (bn ? '১' : '1') + '</p></div><b class="od-price">' + money(p.price) + '</b></div>' : '';
   const body = '<section class="od-wrap">' +
     '<div id="odGuest" hidden><h1>' + t.guestH + '</h1><p class="od-sub">' + t.guestP + '</p><button type="button" class="btn primary" id="odLogin">' + t.login + '</button></div>' +
     '<div id="odUser" hidden><p class="eyebrow" id="odHi" data-hi="' + esc(t.hi) + '"></p><h1>' + t.h + '</h1>' +
     (p ? '<article class="od-card"><header><div><span class="od-no">' + t.order + ' <b id="odNo">#</b></span><span class="od-date">' + t.placed + ' <span id="odDate"></span></span></div><span class="od-badge">' + esc(t.steps[2]) + '</span></header>' +
       '<ol class="od-steps">' + stepsHtml + '</ol><p class="od-est">' + esc(t.est) + '</p>' + item +
-      '<footer><div class="od-total">' + t.total + ' <b>$' + Math.round(p.price) + '</b></div><div class="od-btns"><a class="btn primary" href="/track">' + t.track + '</a><a class="btn ghost" href="' + pre + '/p/' + p.id + '">' + t.view + '</a></div></footer></article>' : '') +
+      '<footer><div class="od-total">' + t.total + ' <b>' + money(p.price) + '</b></div><div class="od-btns"><a class="btn primary" href="/track">' + t.track + '</a><a class="btn ghost" href="' + pre + '/p/' + p.id + '">' + t.view + '</a></div></footer></article>' : '') +
     '</div></section>';
   const scripts = '<script>(function(){var u=null;try{u=JSON.parse(localStorage.getItem("vestia_user"))}catch(e){}var g=document.getElementById("odGuest"),m=document.getElementById("odUser");' +
     'if(!u||!u.phone){g.hidden=false;document.getElementById("odLogin").onclick=function(){var b=document.getElementById("loginBtn");if(b)b.click()};return}' +
