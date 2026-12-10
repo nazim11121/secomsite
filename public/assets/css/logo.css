@@ -1,15 +1,13 @@
-/* VESTIA wordmark: tall condensed lowercase letters whose colour slowly shifts (steel -> pink -> violet).
-   Change the colours with the 4 variables below; set --logo-speed to 0s (or remove the animation line) to stop it. */
+/* VESTIA wordmark: the original uppercase lettering, with a colour that slowly shifts (steel -> pink -> violet).
+   Change the colours with the variables below; set --logo-speed to 0s (or remove the animation line) to stop it. */
 :root{--logo-1:#e8ecfb;--logo-2:#93a2d6;--logo-3:#ff5d8f;--logo-4:#7c5cff;--logo-speed:8s}
 [data-theme=light]{--logo-1:#1f2a44;--logo-2:#5b6b94;--logo-3:#e0417a;--logo-4:#6a47f0}
-.logo{display:inline-block;position:relative;font:700 2.1rem/1 Georgia,"Times New Roman",serif;letter-spacing:-.01em;text-transform:lowercase;text-decoration:none;
-  transform:scale(.78,1.2);transform-origin:left center;margin-right:-.5em;padding:2px 0;
-  background:linear-gradient(180deg,var(--logo-1) 0%,var(--logo-2) 34%,var(--logo-3) 68%,var(--logo-4) 100%);background-size:100% 320%;
+.logo{display:inline-block;font:800 1.5rem Georgia,serif;letter-spacing:.08em;text-decoration:none;
+  background:linear-gradient(100deg,var(--logo-1) 0%,var(--logo-2) 30%,var(--logo-3) 65%,var(--logo-4) 100%);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:logoShift var(--logo-speed) ease-in-out infinite alternate}
 .logo span{background:none;color:transparent;-webkit-text-fill-color:transparent}
 .logo:hover{animation-duration:2.5s}
-html[lang=bn] .logo{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
-@keyframes logoShift{from{background-position:0 0}to{background-position:0 100%}}
-@media(max-width:520px){.logo{font-size:1.6rem}}
-@media(max-width:380px){.logo{font-size:1.4rem}}
-@media(prefers-reduced-motion:reduce){.logo{animation:none;background-position:0 40%}}
+@keyframes logoShift{from{background-position:0 0}to{background-position:100% 0}}
+@media(max-width:520px){.logo{font-size:1.15rem}}
+@media(max-width:420px){.logo{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.logo{animation:none;background-position:40% 0}}

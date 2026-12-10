@@ -54,7 +54,8 @@ export function shopPage(o) {
     }).join('') + '</div>')
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
-    .replace('<footer>', () => about + '<footer>');
+    .replace('<footer>', () => about + '<footer>')
+    .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"');
   if (o.headHtml) {
     html = html.replace('<h1 data-i18n-html="hero.h1">', () => '<p class="h1" data-i18n-html="hero.h1">').replace('first.</h1>', () => 'first.</p>')
       .replace('<h2 data-i18n="shop.title">The collection</h2>', () => o.headHtml);

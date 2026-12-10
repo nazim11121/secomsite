@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     title: 'VESTIA — Fashion for men, women & kids',
-    'nav.women': 'Women', 'nav.men': 'Men', 'nav.kids': 'Kids', 'nav.tryon': 'Virtual try-on', 'nav.studio': 'Try-on Studio', 'nav.track': 'Track order', 'wa.order': '💬 Order on WhatsApp', 'wa.cart': '💬 Order this cart on WhatsApp', 'ms.order': 'Message us on Messenger', 'wa.hi': 'Hello VESTIA, I would like to order:', 'wa.total': 'Total', 'sg.btn': '📏 Size guide', 'sg.title': 'Size guide', 'sg.approx': 'Measurements are approximate (inches).', 'co.phone': 'Phone number', 'to3d': '🧍 Try it on a real model',
+    'nav.about': 'About us', 'nav.women': 'Women', 'nav.men': 'Men', 'nav.kids': 'Kids', 'nav.tryon': 'Virtual try-on', 'nav.studio': 'Try-on Studio', 'nav.track': 'Track order', 'wa.order': '💬 Order on WhatsApp', 'wa.cart': '💬 Order this cart on WhatsApp', 'ms.order': 'Message us on Messenger', 'wa.hi': 'Hello VESTIA, I would like to order:', 'wa.total': 'Total', 'sg.btn': '📏 Size guide', 'sg.title': 'Size guide', 'sg.approx': 'Measurements are approximate (inches).', 'co.phone': 'Phone number', 'to3d': '🧍 Try it on a real model',
     theme: 'Switch light / dark mode', top: 'Back to top', cart: 'Cart', menu: 'Menu', lang: 'Switch language',
     'hero.eyebrow': 'New season · Men · Women · Kids',
     'hero.h1': 'Dress the whole family. <em>See it on you</em> first.',
@@ -50,7 +50,7 @@ window.I18N = {
   },
   bn: {
     title: 'VESTIA — পুরুষ, মহিলা ও শিশুদের ফ্যাশন',
-    'nav.women': 'মহিলা', 'nav.men': 'পুরুষ', 'nav.kids': 'শিশু', 'nav.tryon': 'ভার্চুয়াল ট্রাই-অন', 'nav.studio': 'ট্রাই-অন স্টুডিও', 'nav.track': 'অর্ডার ট্র্যাক', 'wa.order': '💬 হোয়াটসঅ্যাপে অর্ডার করুন', 'wa.cart': '💬 কার্ট হোয়াটসঅ্যাপে অর্ডার করুন', 'ms.order': 'মেসেঞ্জারে মেসেজ করুন', 'wa.hi': 'হ্যালো VESTIA, আমি অর্ডার করতে চাই:', 'wa.total': 'মোট', 'sg.btn': '📏 সাইজ গাইড', 'sg.title': 'সাইজ গাইড', 'sg.approx': 'মাপ আনুমানিক (ইঞ্চি)।', 'co.phone': 'ফোন নম্বর', 'to3d': '🧍 আসল মডেলে পরে দেখুন',
+    'nav.about': 'আমাদের সম্পর্কে', 'nav.women': 'মহিলা', 'nav.men': 'পুরুষ', 'nav.kids': 'শিশু', 'nav.tryon': 'ভার্চুয়াল ট্রাই-অন', 'nav.studio': 'ট্রাই-অন স্টুডিও', 'nav.track': 'অর্ডার ট্র্যাক', 'wa.order': '💬 হোয়াটসঅ্যাপে অর্ডার করুন', 'wa.cart': '💬 কার্ট হোয়াটসঅ্যাপে অর্ডার করুন', 'ms.order': 'মেসেঞ্জারে মেসেজ করুন', 'wa.hi': 'হ্যালো VESTIA, আমি অর্ডার করতে চাই:', 'wa.total': 'মোট', 'sg.btn': '📏 সাইজ গাইড', 'sg.title': 'সাইজ গাইড', 'sg.approx': 'মাপ আনুমানিক (ইঞ্চি)।', 'co.phone': 'ফোন নম্বর', 'to3d': '🧍 আসল মডেলে পরে দেখুন',
     theme: 'লাইট / ডার্ক মোড বদলান', top: 'উপরে যান', cart: 'কার্ট', menu: 'মেনু', lang: 'ভাষা বদলান',
     'hero.eyebrow': 'নতুন কালেকশন · পুরুষ · মহিলা · শিশু',
     'hero.h1': 'পুরো পরিবারকে সাজান। কেনার আগে <em>নিজের ওপর দেখে নিন</em>।',

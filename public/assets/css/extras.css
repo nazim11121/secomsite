@@ -138,3 +138,4 @@ table.cmpt td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:t
 
 /* --- product description --- */
 .pdesc{color:var(--mut);font-size:.92rem;line-height:1.55;margin:8px 0 12px;white-space:pre-line}
+.foot-about{color:inherit;font-weight:600;margin-inline:8px}
