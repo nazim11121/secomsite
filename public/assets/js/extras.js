@@ -102,6 +102,12 @@
     on($('#fPrice'), 'input', e => { F.max = +e.target.value; applyFilter(); });
     new MutationObserver(updateCount).observe($('#grid'), { childList: true });
     onLang(paintFilters); paintFilters();
+    // footer department links filter in place (no page change), exactly like the top menu; real hrefs stay for search engines
+    on($('#seoLinks'), 'click', e => {
+      const a = e.target.closest('a'); if (!a) return; const m = (a.getAttribute('href') || '').match(/^[/](women|men|kids)(?:[/]([a-z0-9_-]+))?$/); if (!m) return;
+      e.preventDefault(); const pb = $('#pills button[data-g="' + m[1] + '"]'); if (pb) pb.click(); F.kind = m[2] && kinds.includes(m[2]) ? m[2] : ''; applyFilter();
+      $('#shop').scrollIntoView({ behavior: 'smooth' });
+    });
     { const pk = window.VESTIA_PRESET && window.VESTIA_PRESET.t; if (pk && kinds.includes(pk)) { F.kind = pk; applyFilter(); } } // /women/saree opens with that kind chip selected
 
     // ================= 3. Product photo gallery =================
