@@ -150,7 +150,7 @@
   $('#hsBtn').onclick = () => { const h = $('#hsearch'); h.classList.toggle('open'); if (h.classList.contains('open')) hs.focus(); };
 
   // typing animation with blinking caret inside the header search
-  const WORDS = { en: ['saree', 'shirt', 'tee', 'panjabi', 'burkha', 'bag'], bn: ['শাড়ি', 'শার্ট', 'টি-শার্ট', 'পাঞ্জাবি', 'বোরকা', 'ব্যাগ'] };
+  const WORDS = { en: ['saree', 'shirt', 'panjabi', 'burkha', 'bag'], bn: ['শাড়ি', 'শার্ট', 'পাঞ্জাবি', 'বোরকা', 'ব্যাগ'] };
   const ty = document.createElement('span'); ty.className = 'hs-type'; ty.setAttribute('aria-hidden', 'true'); hs.after(ty);
   let wi = 0, ci = 0, del = false;
   const syncTy = () => ty.classList.toggle('off', !!hs.value || document.activeElement === hs);
