@@ -183,15 +183,41 @@
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
     if (!st.result && st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type)) $('#tryErr').textContent = t('err.nohead');
   }
+  // ---------- WhatsApp / Messenger order + size guide ----------
+  st.cfg = {};
+  const waUrl = parts => 'https://wa.me/' + st.cfg.wa + '?text=' + parts.map(encodeURIComponent).join('%0A');
+  const lineOf = (p, size, qty) => (qty > 1 ? qty + '× ' : '') + pname(p) + (size ? ' (' + (size === 'Free' ? t('size.free') : size) + ')' : '') + ' — ' + money(p.price * qty);
+  function setOrderLinks() {
+    if (!st.cur) return;
+    $('#chatBox').hidden = !(st.cfg.wa || st.cfg.messenger);
+    $('#waOrder').hidden = !st.cfg.wa; $('#msOrder').hidden = !st.cfg.messenger;
+    if (st.cfg.wa) $('#waOrder').href = waUrl([t('wa.hi'), lineOf(st.cur, st.size, 1), location.origin + '/p/' + st.cur.id]);
+    if (st.cfg.messenger) $('#msOrder').href = st.cfg.messenger;
+  }
+  $('#cartWa').onclick = () => {
+    let total = 0; const lines = st.cart.map(it => { const p = st.products.find(x => x.id === it.id); if (!p) return ''; total += p.price * it.qty; return lineOf(p, it.size, it.qty); }).filter(Boolean);
+    if (lines.length) window.open(waUrl([t('wa.hi'), ...lines, t('wa.total') + ': ' + money(total)]), '_blank', 'noopener');
+  };
+  let GUIDE = null;
+  const guideFor = p => GUIDE ? ((GUIDE.types && p.type in GUIDE.types) ? GUIDE.types[p.type] : (GUIDE.gender && GUIDE.gender[p.gender])) || null : null;
+  function setGuideBtn() { $('#sgBtn').hidden = !guideFor(st.cur); }
+  $('#sgBtn').onclick = () => {
+    const g = guideFor(st.cur); if (!g) return; const ix = st.lang === 'bn' ? 1 : 0;
+    $('#sgBody').innerHTML = '<div class="sg-wrap"><table class="sg"><thead><tr>' + g.cols.map(c => '<th>' + esc(c[ix]) + '</th>').join('') + '</tr></thead><tbody>' +
+      g.rows.map(r => '<tr>' + r.map((v, k) => '<td>' + esc(k === 0 && v === 'Free' ? t('size.free') : v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (g.note ? '<p class="muted">' + esc(g.note[ix]) + '</p>' : '') + '<p class="muted">' + esc(GUIDE.how[ix]) + '</p><p class="hint">' + esc(t('sg.approx')) + '</p>';
+    open($('#sizeGuide'));
+  };
+
   function selectIdx(i) {
     if (st.busy) return;
     st.idx = (i + st.list.length) % st.list.length; st.cur = st.list[st.idx]; st.size = null;
     fillStudioText();
     const szs = SIZE_BY_TYPE[st.cur.type] || SIZES[st.cur.gender];
     $('#sizes').innerHTML = szs.map(s => '<button data-s="' + s + '">' + (s === 'Free' ? esc(t('size.free')) : s) + '</button>').join('');
-    $$('#sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.s; $$('#sizes button').forEach(x => x.classList.toggle('on', x === b)); });
+    $$('#sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.s; $$('#sizes button').forEach(x => x.classList.toggle('on', x === b)); setOrderLinks(); });
     if (szs.length === 1) $$('#sizes button')[0].click();
-    history.replaceState(null, '', '#p=' + st.cur.id); setShare(); loadReviews();
+    history.replaceState(null, '', '#p=' + st.cur.id); setShare(); setOrderLinks(); setGuideBtn(); loadReviews();
     $('#strip').innerHTML = '';
     st.list.forEach((p, j) => { const b = document.createElement('button'); b.className = j === st.idx ? 'on' : ''; b.innerHTML = pic(p); b.onclick = () => selectIdx(j); $('#strip').append(b); });
     const on = $('#strip .on'); if (on) { const s_ = $('#strip'); s_.scrollLeft = on.offsetLeft - (s_.clientWidth - on.offsetWidth) / 2; }
@@ -213,7 +239,7 @@
   $('#social').innerHTML = '<b data-i18n="foot.follow">' + esc(t('foot.follow')) + '</b>' + SOCIAL.filter(x => x[2])
     .map(([n, k, u]) => '<a class="' + k + '" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + n + '" title="' + n + '">' + IC[k] + '</a>').join('');
   [['#shFb', 'fb'], ['#shWa', 'wa'], ['#shTg', 'tg']].forEach(([s_, k]) => { $(s_).innerHTML = IC[k]; $(s_).classList.add(k); });
-  function shareUrl() { return location.origin + location.pathname + '#p=' + st.cur.id; }
+  function shareUrl() { return location.origin + '/p/' + st.cur.id; }
   function setShare() {
     const u = encodeURIComponent(shareUrl()), tx = encodeURIComponent(pname(st.cur));
     $('#shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
@@ -400,7 +426,7 @@
       r.querySelectorAll('.qty button').forEach(b => b.onclick = () => { it.qty += +b.dataset.d; if (it.qty < 1) st.cart = st.cart.filter(x => x !== it); saveCart(); });
       box.append(r);
     });
-    $('#cartTotal').textContent = money(total);
+    $('#cartTotal').textContent = money(total); $('#cartWa').hidden = !(st.cfg.wa && st.cart.length);
   }
   $('#cartBtn').onclick = () => { open($('#cart')); renderCart(); };
   $('#checkoutBtn').onclick = () => { if (!st.cart.length) return toast(t('toast.empty')); close($('#cart')); open($('#checkout')); };
@@ -479,6 +505,9 @@
       (await (await fetch('api?action=types')).json()).forEach(x => { I18N.en['type.' + x.key] = x.en; I18N.bn['type.' + x.key] = x.bn || x.en; if (x.sizes.length) SIZE_BY_TYPE[x.key] = x.sizes; else delete SIZE_BY_TYPE[x.key]; });
     } catch (e) { }
     st.products.forEach(p => { if (p.bn) BN_NAMES[p.name] = p.bn; });
+    try { st.cfg = await (await fetch('api?action=config')).json(); } catch (e) { st.cfg = {}; }
+    try { GUIDE = await (await fetch('api?action=sizeguide')).json(); } catch (e) { }
+    if (st.cfg.wa) { const w = $('#social .wa'); if (w) w.href = 'https://wa.me/' + st.cfg.wa; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
   })();

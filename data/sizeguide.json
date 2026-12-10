@@ -1,0 +1,20 @@
+{
+  "_note": "APPROXIMATE standard measurements in inches. Replace with your own tailor/factory chart before selling. Keys under 'types' are product kind keys; 'gender' is the fallback.",
+  "gender": {
+    "women": { "cols": [["Size", "সাইজ"], ["Bust", "বুক"], ["Waist", "কোমর"], ["Hip", "হিপ"]], "rows": [["XS", 32, 26, 34], ["S", 34, 28, 36], ["M", 36, 30, 38], ["L", 38, 32, 40], ["XL", 40, 34, 42]] },
+    "men": { "cols": [["Size", "সাইজ"], ["Chest", "বুক"], ["Length", "লম্বা"], ["Shoulder", "কাঁধ"]], "rows": [["S", 38, 27, 17], ["M", 40, 28, 18], ["L", 42, 29, "18.5"], ["XL", 44, 30, "19.5"], ["XXL", 46, 31, "20.5"]] },
+    "kids": { "cols": [["Age", "বয়স"], ["Height", "উচ্চতা"], ["Chest", "বুক"]], "rows": [["2-3Y", "36-38", 20], ["4-5Y", "40-44", 22], ["6-7Y", "46-50", 24], ["8-9Y", "52-54", 26]] }
+  },
+  "types": {
+    "panjabi": { "cols": [["Size", "সাইজ"], ["Chest", "বুক"], ["Length", "লম্বা"], ["Shoulder", "কাঁধ"]], "rows": [["S", 40, 38, 17], ["M", 42, 39, 18], ["L", 44, 40, "18.5"], ["XL", 46, 41, "19.5"], ["XXL", 48, 42, "20.5"]] },
+    "burkha": { "cols": [["Size", "সাইজ"], ["Length", "লম্বা"]], "rows": [["52", "52 in"], ["54", "54 in"], ["56", "56 in"], ["58", "58 in"], ["60", "60 in"]],
+      "note": ["The size number is the garment length in inches. Measure from shoulder to ankle and add about 1–2 in.", "সাইজ নম্বরটি পোশাকের লম্বা (ইঞ্চি)। কাঁধ থেকে গোড়ালি পর্যন্ত মেপে ১–২ ইঞ্চি যোগ করুন।"] },
+    "saree": { "cols": [["Size", "সাইজ"], ["Saree", "শাড়ি"], ["Blouse piece", "ব্লাউজ পিস"]], "rows": [["Free", "5.5 m", "0.8 m"]],
+      "note": ["One size fits all. Blouse is a loose piece for your tailor.", "এক সাইজ সবার জন্য। ব্লাউজ পিস দর্জির জন্য খোলা কাপড়।"] },
+    "bag": null
+  },
+  "how": [
+    "Measure over light clothing and keep the tape snug, not tight. If you are between two sizes, choose the larger one.",
+    "হালকা কাপড়ের উপর মাপুন, ফিতা আঁটসাঁট রাখুন কিন্তু টানটান নয়। দুই সাইজের মাঝে হলে বড়টি নিন।"
+  ]
+}

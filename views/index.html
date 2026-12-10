@@ -25,6 +25,7 @@
     <a href="#shop" data-g="kids" data-i18n="nav.kids">Kids</a>
     <a href="#how" data-i18n="nav.tryon">Virtual try-on</a>
     <a href="studio.html" class="new3d" data-i18n="nav.studio">Try-on Studio</a>
+    <a href="/track" data-i18n="nav.track">Track order</a>
   </nav>
   <div class="hsearch" id="hsearch">
     <input id="hSearch" type="search" autocomplete="off" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search saree, shirt, tee…" aria-label="Search">
@@ -125,8 +126,9 @@
         <div id="tuneCl"><h4 data-i18n="tune.cloth">Garment colour</h4><div class="swatches" id="clSw"></div></div>
       </div>
       <button class="btn ghost wide" id="fallbackBtn" data-i18n="fallback" hidden>Quick preview with just my face instead</button>
-      <h4 data-i18n="size">Size</h4><div class="sizes" id="sizes"></div>
+      <h4 class="szh"><span data-i18n="size">Size</span> <button type="button" class="linkbtn" id="sgBtn" data-i18n="sg.btn" hidden>📏 Size guide</button></h4><div class="sizes" id="sizes"></div>
       <button class="btn primary wide" id="addCart" data-i18n="add">Add to cart</button>
+      <div class="chat" id="chatBox" hidden><a class="btn wa wide" id="waOrder" target="_blank" rel="noopener" data-i18n="wa.order">💬 Order on WhatsApp</a><a class="btn ms wide" id="msOrder" target="_blank" rel="noopener" data-i18n="ms.order" hidden>Message us on Messenger</a></div>
       <div class="share"><span data-i18n="share">Share</span>
         <a id="shFb" target="_blank" rel="noopener" aria-label="Facebook"></a><a id="shWa" target="_blank" rel="noopener" aria-label="WhatsApp"></a><a id="shTg" target="_blank" rel="noopener" aria-label="Telegram"></a><button id="shCopy" data-i18n="share.copy">Copy link</button></div>
       <h4 class="rev-h" id="revH"><span data-i18n="rev.title">Customer reviews</span> <span class="rev-sum" id="revSum"></span></h4>
@@ -163,12 +165,21 @@
   </div>
 </div>
 
+<!-- Size guide -->
+<div class="modal" id="sizeGuide" hidden>
+  <div class="crop-box sg-box">
+    <button type="button" class="close" data-close>✕</button>
+    <h3 data-i18n="sg.title">Size guide</h3>
+    <div id="sgBody"></div>
+  </div>
+</div>
+
 <!-- Cart -->
 <aside class="drawer" id="cart" hidden>
   <div class="drawer-box">
     <div class="drawer-head"><h3 data-i18n="cart.title">Your cart</h3><button class="close static" data-close>✕</button></div>
     <div id="cartItems"></div>
-    <div class="drawer-foot"><div class="total"><span data-i18n="cart.total">Total</span><b id="cartTotal">$0</b></div><button class="btn primary wide" id="checkoutBtn" data-i18n="cart.checkout">Checkout</button></div>
+    <div class="drawer-foot"><div class="total"><span data-i18n="cart.total">Total</span><b id="cartTotal">$0</b></div><button class="btn wa wide" id="cartWa" data-i18n="wa.cart" hidden>💬 Order this cart on WhatsApp</button><button class="btn primary wide" id="checkoutBtn" data-i18n="cart.checkout">Checkout</button></div>
   </div>
 </aside>
 
@@ -179,6 +190,7 @@
     <h3 data-i18n="co.title">Checkout</h3>
     <input name="name" data-i18n-ph="co.name" placeholder="Full name" required>
     <input name="email" type="email" data-i18n-ph="co.email" placeholder="Email" required>
+    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" data-i18n-ph="co.phone" placeholder="Phone number" required>
     <textarea name="address" data-i18n-ph="co.addr" placeholder="Delivery address" rows="3" required></textarea>
     <p class="hint" data-i18n="co.hint">Demo checkout — the order is saved, no payment is taken.</p>
     <button class="btn primary wide" data-i18n="co.place">Place order</button>

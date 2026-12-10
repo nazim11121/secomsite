@@ -2,7 +2,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + (+n).toFixed(2).replace(/\.00$/, '');
-  const st = { products: [], kinds: [], g: 'all', orders: [] };
+  const st = { products: [], kinds: [], g: 'all', orders: [] }, STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
   // ---- pagination (client side): key p = products, o = orders, r = reviews
   const PS = { p: +localStorage.getItem('adm_psz') || 20, o: 10, r: 10 }, PG = { p: 1, o: 1, r: 1 };
   function pager(key, total, el, rerender) {
@@ -118,12 +118,16 @@
   function renderOrders() {
     const [a, z] = pager('o', st.orders.length, $('#opager'), renderOrders);
     $('#orders').innerHTML = st.orders.length ? '<div class="card-list">' + st.orders.slice(a, z).map(o => `<article class="rcard"><header><b>#${o.id} · ${esc(o.name)}</b><span class="muted">${esc((o.created || '').replace('T', ' ').slice(0, 16))}</span></header>
-      <div>${esc(o.email)}</div><div class="muted">${esc(o.address)}</div>
-      <div class="items">${(o.items || []).map(i => `${esc(i.qty)}× ${esc(i.name)} (${esc(i.size)})`).join(' · ')}</div><div><b>${money(o.total)}</b></div></article>`).join('') + '</div>' : '<p class="muted">No orders yet.</p>';
+      <div>${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''}</div><div class="muted">${esc(o.address)}</div>
+      <div class="items">${(o.items || []).map(i => `${esc(i.qty)}× ${esc(i.name)} (${esc(i.size)})`).join(' · ')}</div><div class="ostat"><b>${money(o.total)}</b><select class="ost" data-id="${o.id}">${STATUSES.map(s => `<option${s === (o.status || 'Pending') ? ' selected' : ''}>${s}</option>`).join('')}</select></div></article>`).join('') + '</div>' : '<p class="muted">No orders yet.</p>';
+    $$('#orders .ost').forEach(sel => sel.onchange = async () => {
+      try { const j = await api('admin_order_status', { id: +sel.dataset.id, status: sel.value }); const o = st.orders.find(x => x.id === +sel.dataset.id); if (o) o.status = sel.value; toast('Order #' + sel.dataset.id + ' → ' + sel.value + (j.mailed ? ' (email sent)' : '')); }
+      catch (e) { toast(e.message || 'Could not update'); loadOrders(); }
+    });
   }
   $('#exportOrders').onclick = () => {
-    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', rows = [['id', 'created', 'name', 'email', 'address', 'items', 'total'].join(',')];
-    st.orders.forEach(o => rows.push([o.id, o.created, o.name, o.email, o.address, (o.items || []).map(i => `${i.qty}x ${i.name} (${i.size})`).join('; '), o.total].map(q).join(',')));
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', rows = [['id', 'created', 'name', 'email', 'phone', 'address', 'items', 'total', 'status'].join(',')];
+    st.orders.forEach(o => rows.push([o.id, o.created, o.name, o.email, o.phone, o.address, (o.items || []).map(i => `${i.qty}x ${i.name} (${i.size})`).join('; '), o.total, o.status].map(q).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'orders.csv'; a.click();
   };
 

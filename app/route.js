@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'; // products come from the database (admi
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') +
-  '</div><div class="meta"><div><h3>' + esc(p.name) + '</h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
+  '</div><div class="meta"><div><h3><a href="/p/' + p.id + '">' + esc(p.name) + '</a></h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
 
 export function GET(request) {
   let html = readView('index.html'), products = [];

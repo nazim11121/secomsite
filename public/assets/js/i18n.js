@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     title: 'VESTIA — Fashion for men, women & kids',
-    'nav.women': 'Women', 'nav.men': 'Men', 'nav.kids': 'Kids', 'nav.tryon': 'Virtual try-on', 'nav.studio': 'Try-on Studio', 'to3d': '🧍 Try it on a real model',
+    'nav.women': 'Women', 'nav.men': 'Men', 'nav.kids': 'Kids', 'nav.tryon': 'Virtual try-on', 'nav.studio': 'Try-on Studio', 'nav.track': 'Track order', 'wa.order': '💬 Order on WhatsApp', 'wa.cart': '💬 Order this cart on WhatsApp', 'ms.order': 'Message us on Messenger', 'wa.hi': 'Hello VESTIA, I would like to order:', 'wa.total': 'Total', 'sg.btn': '📏 Size guide', 'sg.title': 'Size guide', 'sg.approx': 'Measurements are approximate (inches).', 'co.phone': 'Phone number', 'to3d': '🧍 Try it on a real model',
     theme: 'Switch light / dark mode', top: 'Back to top', cart: 'Cart', menu: 'Menu', lang: 'Switch language',
     'hero.eyebrow': 'New season · Men · Women · Kids',
     'hero.h1': 'Dress the whole family. <em>See it on you</em> first.',
@@ -38,7 +38,7 @@ window.I18N = {
     'type.saree': 'Saree', 'type.threepiece': 'Three-piece', 'type.dress': 'Dress', 'type.tshirt': 'T-shirt', 'type.shirt': 'Shirt', 'type.panjabi': 'Panjabi', 'type.suit': 'Suit', 'type.frock': 'Frock', 'type.burkha': 'Burkha', 'type.bag': 'Bag', 'size.free': 'Free size',
     'tag.Bestseller': 'Bestseller', 'tag.New': 'New', 'tag.Premium': 'Premium', 'tag.Sale': 'Sale',
     'toast.size': 'Pick a size first', 'toast.added': 'Added to cart', 'toast.empty': 'Cart is empty',
-    'toast.order': 'Order #{n} placed — total {total}', 'toast.photo': 'Choose a photo first', 'toast.nocam': 'Camera unavailable — upload a photo instead',
+    'toast.order': 'Order #{n} placed — total {total}. Track it from “Track order”.', 'toast.photo': 'Choose a photo first', 'toast.nocam': 'Camera unavailable — upload a photo instead',
     'empty.nomatch': 'No products match.', 'empty.load': 'Could not load products. Make sure WAMP (Apache + MySQL) is running.', 'ph.soon': 'Photo coming soon',
     'err.noface': 'No clear face was found. Use a bright, front-facing photo of your face. (Some product photos hide the model’s face.)',
     'err.quota': 'The free AI quota is used up right now. Please try again later.',
@@ -50,7 +50,7 @@ window.I18N = {
   },
   bn: {
     title: 'VESTIA — পুরুষ, মহিলা ও শিশুদের ফ্যাশন',
-    'nav.women': 'মহিলা', 'nav.men': 'পুরুষ', 'nav.kids': 'শিশু', 'nav.tryon': 'ভার্চুয়াল ট্রাই-অন', 'nav.studio': 'ট্রাই-অন স্টুডিও', 'to3d': '🧍 আসল মডেলে পরে দেখুন',
+    'nav.women': 'মহিলা', 'nav.men': 'পুরুষ', 'nav.kids': 'শিশু', 'nav.tryon': 'ভার্চুয়াল ট্রাই-অন', 'nav.studio': 'ট্রাই-অন স্টুডিও', 'nav.track': 'অর্ডার ট্র্যাক', 'wa.order': '💬 হোয়াটসঅ্যাপে অর্ডার করুন', 'wa.cart': '💬 কার্ট হোয়াটসঅ্যাপে অর্ডার করুন', 'ms.order': 'মেসেঞ্জারে মেসেজ করুন', 'wa.hi': 'হ্যালো VESTIA, আমি অর্ডার করতে চাই:', 'wa.total': 'মোট', 'sg.btn': '📏 সাইজ গাইড', 'sg.title': 'সাইজ গাইড', 'sg.approx': 'মাপ আনুমানিক (ইঞ্চি)।', 'co.phone': 'ফোন নম্বর', 'to3d': '🧍 আসল মডেলে পরে দেখুন',
     theme: 'লাইট / ডার্ক মোড বদলান', top: 'উপরে যান', cart: 'কার্ট', menu: 'মেনু', lang: 'ভাষা বদলান',
     'hero.eyebrow': 'নতুন কালেকশন · পুরুষ · মহিলা · শিশু',
     'hero.h1': 'পুরো পরিবারকে সাজান। কেনার আগে <em>নিজের ওপর দেখে নিন</em>।',
@@ -86,7 +86,7 @@ window.I18N = {
     'type.saree': 'শাড়ি', 'type.threepiece': 'থ্রি-পিস', 'type.dress': 'ড্রেস', 'type.tshirt': 'টি-শার্ট', 'type.shirt': 'শার্ট', 'type.panjabi': 'পাঞ্জাবি', 'type.suit': 'স্যুট', 'type.frock': 'ফ্রক', 'type.burkha': 'বোরখা', 'type.bag': 'ব্যাগ', 'size.free': 'ফ্রি সাইজ',
     'tag.Bestseller': 'বেস্টসেলার', 'tag.New': 'নতুন', 'tag.Premium': 'প্রিমিয়াম', 'tag.Sale': 'সেল',
     'toast.size': 'আগে সাইজ বেছে নিন', 'toast.added': 'কার্টে যোগ হয়েছে', 'toast.empty': 'কার্ট খালি',
-    'toast.order': 'অর্ডার #{n} হয়েছে, মোট {total}', 'toast.photo': 'আগে একটি ছবি বেছে নিন', 'toast.nocam': 'ক্যামেরা পাওয়া যায়নি, ছবি আপলোড করুন',
+    'toast.order': 'অর্ডার #{n} হয়েছে, মোট {total}। “অর্ডার ট্র্যাক” থেকে দেখুন।', 'toast.photo': 'আগে একটি ছবি বেছে নিন', 'toast.nocam': 'ক্যামেরা পাওয়া যায়নি, ছবি আপলোড করুন',
     'empty.nomatch': 'কোনো পণ্য মেলেনি।', 'empty.load': 'পণ্য লোড করা যায়নি। WAMP (Apache + MySQL) চালু আছে কিনা দেখুন।', 'ph.soon': 'ছবি শীঘ্রই আসছে',
     'err.noface': 'পরিষ্কার মুখ পাওয়া যায়নি। আলোয় তোলা, সামনে তাকানো মুখের ছবি দিন। (কিছু পণ্যের ছবিতে মডেলের মুখ দেখা যায় না।)',
     'err.quota': 'ফ্রি এআই কোটা এখন শেষ। একটু পরে আবার চেষ্টা করুন।',

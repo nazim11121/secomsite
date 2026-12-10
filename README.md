@@ -29,3 +29,10 @@ Open http://localhost:3000
 
 ## Admin panel
 `/admin` (e.g. http://localhost:3000/admin). Single admin from environment variables `ADMIN_EMAIL` / `ADMIN_PASSWORD` (put them in a git-ignored `.env`, see `.env.example`; never commit them). Manage products (add/edit/delete, Women/Men/Kids, kind, price, tag, **Featured**, **Visible** switch, image upload), product kinds (Saree, Burkha, Bag… with sizes and Bangla names), view/export orders, delete reviews. After the first run the database (`data/vestia.db`) is the source of truth; `data/catalog.json` is only the first-run seed. Uploads go to `public/assets/img/uploads/`. **Needs a writable disk** (your PC / VPS); on Vercel changes would not persist.
+
+## Shop features (env vars in `.env` / Vercel)
+- **WhatsApp / Messenger ordering:** set `WHATSAPP_NUMBER` (digits with country code, e.g. 8801XXXXXXXXX) and/or `MESSENGER_LINK` (https://m.me/yourpage). Buttons appear on the product popup, product page and cart.
+- **Order tracking:** `/track` (order number + the email or phone used). Status is set in Admin → Orders (Pending / Confirmed / Shipped / Delivered / Cancelled) and stored in `data/order-status.json`. Like `orders.txt` this is local-only: on Vercel it lives in `/tmp` and is lost on cold starts.
+- **Order emails (optional):** `RESEND_API_KEY` + `MAIL_FROM` (a verified Resend sender). Skipped silently when unset.
+- **Size guide:** `data/sizeguide.json` (approximate standard inch charts, replace with your own).
+- **Product pages:** `/p/<id>` (server-rendered, Open Graph + JSON-LD), listed in `/sitemap.xml`. Set `SITE_URL` for the sitemap/robots domain.

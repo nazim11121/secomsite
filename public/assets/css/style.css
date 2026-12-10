@@ -348,3 +348,16 @@ footer{padding-right:clamp(72px,8vw,96px)}
 .arr-dots{display:flex;gap:8px}.arr-dots i{width:8px;height:8px;border-radius:99px;background:var(--line);cursor:pointer;transition:.3s}.arr-dots i.on{width:24px;background:var(--grad)}
 @media(max-width:640px){.arr-card[data-o="-1"]{transform:translateX(-62%) rotateY(28deg) scale(.82)}.arr-card[data-o="1"]{transform:translateX(62%) rotateY(-28deg) scale(.82)}.arr-card[data-o="-2"],.arr-card[data-o="2"]{opacity:0}}
 @media(prefers-reduced-motion:reduce){.arr-card{transition:none}}
+
+/* WhatsApp / Messenger order, size guide, track, product page */
+.chat{display:grid;gap:8px;margin-top:8px}
+.btn.wa{background:#25d366;color:#05260f;border:0;font-weight:700}.btn.ms{background:#0084ff;color:#fff;border:0;font-weight:700}
+.btn.wa:hover,.btn.ms:hover{filter:brightness(1.07)}
+.szh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.linkbtn{background:none;border:0;color:var(--b);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;text-decoration:underline}
+.sg-box{max-width:520px;width:100%}
+.sg-wrap{overflow-x:auto;margin:10px 0}
+table.sg{width:100%;border-collapse:collapse;font-size:.92rem}
+table.sg th,table.sg td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+table.sg th{color:var(--mut);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+table.sg td:first-child,table.sg th:first-child{text-align:left;font-weight:700}

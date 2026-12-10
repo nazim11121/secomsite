@@ -34,7 +34,7 @@ function db() {
     for (const [en, bn] of Object.entries(i18n.BN_NAMES || {})) up.run(bn, en);
   }
   if (_db.prepare('SELECT COUNT(*) c FROM types').get().c === 0) {
-    const SZ = { burkha: '52,54,56,58,60', bag: 'Free' }, ins = _db.prepare('INSERT INTO types (key,en,bn,sizes,sort) VALUES (?,?,?,?,?)');
+    const SZ = { burkha: '52,54,56,58,60', bag: 'Free', saree: 'Free' }, ins = _db.prepare('INSERT INTO types (key,en,bn,sizes,sort) VALUES (?,?,?,?,?)');
     Object.keys((i18n.I18N || { en: {} }).en).filter(k => k.startsWith('type.')).forEach((k, i) => ins.run(k.slice(5), i18n.I18N.en[k], i18n.I18N.bn[k] || '', SZ[k.slice(5)] || '', i));
     const used = _db.prepare('SELECT DISTINCT type FROM products').all().map(r => r.type), have = new Set(_db.prepare('SELECT key FROM types').all().map(r => r.key));
     used.filter(k => !have.has(k)).forEach((k, i) => ins.run(k, k[0].toUpperCase() + k.slice(1), '', SZ[k] || '', 100 + i));
@@ -63,7 +63,27 @@ const readBody = (req, max = 6e6) => new Promise((ok, no) => {
 });
 const safe = s => { try { return JSON.parse(s) || {}; } catch { return {}; } };
 
-const adminApi = require('./admin')({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean });
+// ---- orders: status tracking (status kept in its own file; orders.txt stays append-only) ----
+const STATUSES = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
+const STATUS_FILE = path.join(DATA, 'order-status.json');
+const readStatus = () => { try { return JSON.parse(fs.readFileSync(STATUS_FILE, 'utf8')); } catch { return {}; } };
+const setStatus = (id, status) => { const m = readStatus(); m[id] = { status, updated: new Date().toISOString() }; fs.writeFileSync(STATUS_FILE, JSON.stringify(m)); };
+const readOrders = () => { const out = []; if (!fs.existsSync(ORDERS)) return out; for (const l of fs.readFileSync(ORDERS, 'utf8').split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch { } } return out; };
+const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const digitsOf = s => String(s ?? '').replace(/[^0-9]/g, '');
+// Optional email through Resend. Needs RESEND_API_KEY and MAIL_FROM; silently skipped when not configured.
+async function mail(to, subject, html) {
+  if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM || !to) return false;
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.MAIL_FROM, to: [to], subject, html }) });
+    return r.ok;
+  } catch { return false; }
+}
+const orderMail = (o, status) => mail(o.email, 'VESTIA order #' + o.id + ' — ' + status,
+  '<p>Hi ' + escH(o.name) + ',</p><p>Your order <b>#' + o.id + '</b> is now <b>' + escH(status) + '</b>.</p><ul>' +
+  o.items.map(i => '<li>' + i.qty + '× ' + escH(i.name) + (i.size ? ' (' + escH(i.size) + ')' : '') + '</li>').join('') + '</ul><p>Total: $' + o.total + '</p>' +
+  '<p>Track it any time on our site (Track order) with your order number and this email.</p>');
+const adminApi = require('./admin')({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATUSES, readStatus, setStatus, readOrders, orderMail });
 
 function products() {
   const heads = readJson('heads.json'), tryon = readJson('tryon.json');
@@ -79,6 +99,20 @@ async function handle(req, res) {
   try {
     const d = db();
     if (action === 'products' && req.method === 'GET') return send(200, products());
+    if (action === 'config' && req.method === 'GET') { // public storefront settings from environment variables
+      const ms = String(process.env.MESSENGER_LINK || '').trim();
+      return send(200, { wa: digitsOf(process.env.WHATSAPP_NUMBER), messenger: ms.startsWith('https://') ? ms : '' });
+    }
+    if (action === 'sizeguide' && req.method === 'GET') return send(200, readJson('sizeguide.json'));
+    if (action === 'track' && req.method === 'GET') {
+      if (limited('trk' + ip, 20, 600e3)) return send(429, { error: 'Too many tries. Please wait a few minutes.' });
+      const id = +url.searchParams.get('id'), c = String(url.searchParams.get('contact') || '').trim().toLowerCase(), dg = digitsOf(c);
+      const o = readOrders().find(x => x.id === id);
+      const ok = o && c && (String(o.email).toLowerCase() === c || (dg.length >= 7 && digitsOf(o.phone).slice(-10) === dg.slice(-10)));
+      if (!ok) return send(404, { error: 'Order not found. Check the order number and the email or phone you used.' });
+      const st = readStatus()[id];
+      return send(200, { id: o.id, created: o.created, status: st?.status || 'Pending', updated: st?.updated || o.created, items: o.items, total: o.total });
+    }
     if (action === 'types' && req.method === 'GET') {
       return send(200, d.prepare('SELECT key,en,bn,sizes FROM types ORDER BY sort,key').all().map(t => ({ ...t, sizes: t.sizes ? t.sizes.split(',').map(x => x.trim()).filter(Boolean) : [] })));
     }
@@ -105,8 +139,8 @@ async function handle(req, res) {
       return send(200, { ok: true });
     }
     if (action === 'order' && req.method === 'POST') {
-      const i = await readBody(req), name = clean(i.name, 120), email = clean(i.email, 160), addr = clean(i.address, 500);
-      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !addr || !Array.isArray(i.items) || !i.items.length) return send(422, { error: 'Please complete all fields.' });
+      const i = await readBody(req), name = clean(i.name, 120), email = clean(i.email, 160), addr = clean(i.address, 500), phone = clean(i.phone, 30);
+      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || digitsOf(phone).length < 7 || !addr || !Array.isArray(i.items) || !i.items.length) return send(422, { error: 'Please complete all fields.' });
       if (limited('ord' + ip, 10, 3600e3)) return send(429, { error: 'Too many orders. Please try later.' });
       let total = 0; const lines = [], q = d.prepare('SELECT name,price FROM products WHERE id=?');
       for (const it of i.items) { // price always from the DB
@@ -117,8 +151,9 @@ async function handle(req, res) {
       if (!lines.length) return send(422, { error: 'Cart is empty.' });
       total = Math.round(total * 100) / 100;
       const n = fs.existsSync(ORDERS) ? fs.readFileSync(ORDERS, 'utf8').split('\n').filter(Boolean).length : 0;
-      const order = { id: n + 1, created: new Date().toISOString(), name, email, address: addr, items: lines, total };
+      const order = { id: n + 1, created: new Date().toISOString(), name, email, phone, address: addr, items: lines, total };
       fs.appendFileSync(ORDERS, JSON.stringify(order) + '\n');
+      setStatus(order.id, 'Pending'); await orderMail(order, 'Pending');
       return send(200, { ok: true, order: order.id, total });
     }
     if (action === 'tryon' && req.method === 'POST') return await tryon(req, send, d, ip);

@@ -11,7 +11,7 @@ const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
 const sign = exp => exp + '.' + crypto.createHmac('sha256', secret()).update(String(exp)).digest('hex');
 const COOKIE = 'vadmin', TTL = 8 * 3600;
 
-module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean }) => async function adminApi(action, req, res, send, d, ip) {
+module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean, STATUSES, readStatus, setStatus, readOrders, orderMail }) => async function adminApi(action, req, res, send, d, ip) {
   const cookie = n => (/(?:^|;\s*)([^=;]+)=([^;]*)/g, (req.headers.cookie || '').split(/;\s*/).map(c => c.split('=')).find(c => c[0] === n)?.[1] || '');
   const authed = () => { if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) return false; const [exp, sig] = cookie(COOKIE).split('.'); return !!exp && +exp > Date.now() / 1000 && sig && sig.length === 64 && same(sign(exp), exp + '.' + sig); };
   const setCookie = (val, age) => res.setHeader('Set-Cookie', `${COOKIE}=${val}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}` + (req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''));
@@ -93,9 +93,18 @@ module.exports = ({ fs, path, PUB, DATA, ORDERS, readBody, limited, clean }) => 
   }
 
   if (action === 'admin_orders' && req.method === 'GET') {
-    if (!fs.existsSync(ORDERS)) return send(200, []);
-    const out = []; for (const l of fs.readFileSync(ORDERS, 'utf8').split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch { } }
-    return send(200, out.reverse().slice(0, 500));
+    const sm = readStatus();
+    return send(200, readOrders().map(o => ({ ...o, status: sm[o.id]?.status || 'Pending' })).reverse().slice(0, 500));
+  }
+  if (action === 'admin_order_status' && req.method === 'POST') {
+    const i = await readBody(req, 1e4), id = +i.id, status = String(i.status || '');
+    const o = readOrders().find(x => x.id === id);
+    if (!o) return send(404, { error: 'Order not found.' });
+    if (!STATUSES.includes(status)) return send(422, { error: 'Unknown status.' });
+    const before = readStatus()[id]?.status || 'Pending';
+    setStatus(id, status);
+    const mailed = status !== before ? await orderMail(o, status) : false;
+    return send(200, { ok: true, status, mailed });
   }
   if (action === 'admin_reviews' && req.method === 'GET')
     return send(200, d.prepare('SELECT r.id,r.name,r.rating,r.body,r.created,r.product_id,p.name pname FROM reviews r LEFT JOIN products p ON p.id=r.product_id ORDER BY r.id DESC LIMIT 300').all());
