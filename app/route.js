@@ -3,6 +3,7 @@
 import { readView, htmlResponse } from './views';
 import { lib } from './server-lib';
 import { imgAttrs } from './img';
+import { deptLinks } from './dept';
 
 export const dynamic = 'force-dynamic'; // products come from the database (admin edits show immediately)
 
@@ -10,14 +11,6 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img ' + imgAttrs(p.img, '(max-width:520px) 50vw, 300px') + ' alt="' + esc(p.name) + '" loading="lazy">' : '') +
   '</div><div class="meta"><div><h3><a href="/p/' + p.id + '">' + esc(p.name) + '</a></h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
 
-const GN = { women: 'Women', men: 'Men', kids: 'Kids' };
-function deptLinks(products) {
-  let types = []; try { types = lib().types(); } catch (e) { return ''; }
-  return Object.keys(GN).map((g) => {
-    const inG = products.filter((p) => p.gender === g); if (!inG.length) return '';
-    return '<div><a class="d" href="/' + g + '">' + GN[g] + '</a>' + types.filter((t) => inG.some((p) => p.type === t.key)).map((t) => '<a href="/' + g + '/' + t.key + '">' + esc(t.en) + '</a>').join('') + '</div>';
-  }).join('');
-}
 
 export function GET(request) {
   let html = readView('index.html'), products = [];

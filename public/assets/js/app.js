@@ -64,7 +64,7 @@
   }
   function renderGrid(light) {
     const q = st.q;
-    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) &&
+    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) && (!st.kind || p.type === st.kind) &&
       (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
     if (st.pass) l = l.filter(st.pass);
     if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : st.sort === 'hi' ? b.price - a.price : st.sort === 'new' ? b.id - a.id : (b.ra - a.ra) || (b.rc - a.rc));
@@ -127,7 +127,7 @@
       a.onclick = () => openStudio(p); return a;
     }
   }
-  function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
+  function setGender(g) { st.gender = g; st.kind = ''; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
   $$('#pills button').forEach(b => b.onclick = () => setGender(b.dataset.g));
   $$('#navlinks a[data-g]').forEach(a => a.addEventListener('click', () => setGender(a.dataset.g)));
   const setQ = v => { st.q = v.trim().toLowerCase(); $('#search').value = v; $('#hSearch').value = v; renderGrid(); };
@@ -516,6 +516,7 @@
     try { GUIDE = await (await fetch('api?action=sizeguide')).json(); } catch (e) { }
     if (st.cfg.wa) { const w = $('#social .wa'); if (w) w.href = 'https://wa.me/' + st.cfg.wa; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
+    { const pr = window.VESTIA_PRESET; if (pr) { st.gender = pr.g; st.kind = pr.t || ''; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === pr.g)); renderGrid(); if (!/^#p=/.test(location.hash)) { const go = () => setTimeout(() => $('#shop').scrollIntoView(), 80); document.readyState === 'complete' ? go() : addEventListener('load', go); }; } }
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
     window.VESTIA.ready = true; document.dispatchEvent(new Event('vestia:ready'));
   })();
