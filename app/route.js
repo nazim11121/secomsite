@@ -22,13 +22,16 @@ function deptLinks(products) {
 export function GET(request) {
   let html = readView('index.html'), products = [];
   try { products = lib().products(); } catch (e) { /* page still works: app.js loads products from /api */ }
-  const origin = new URL(request.url).origin;
+  const origin = (process.env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
+  const gv = process.env.GOOGLE_SITE_VERIFICATION, bv = process.env.BING_SITE_VERIFICATION;
+  const verify = (gv ? '<meta name="google-site-verification" content="' + esc(gv) + '">\n' : '') + (bv ? '<meta name="msvalidate.01" content="' + esc(bv) + '">\n' : '');
   html = html
     .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + products.map(card).join('') + '</div>')
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + products.filter((p) => p.featured).slice(0, 8).map(card).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(products) + '</nav>')
-    .replace('</head>', () => '<link rel="canonical" href="' + origin + '/">\n<meta property="og:type" content="website">\n<meta property="og:title" content="VESTIA — Fashion for men, women &amp; kids">\n</head>');
+    .replace('</head>', () => verify + '<link rel="canonical" href="' + origin + '/">\n<meta property="og:type" content="website">\n<meta property="og:title" content="VESTIA — Fashion for men, women &amp; kids">\n</head>');
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, image: origin + '/' + p.img, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } } })) };
-  html = html.replace('</body>', () => '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\u003c') + '</script>\n</body>');
+  const site = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'VESTIA', url: origin + '/', logo: origin + '/favicon.svg' }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'VESTIA', url: origin + '/' }];
+  html = html.replace('</body>', () => site.map((o) => '<script type="application/ld+json">' + JSON.stringify(o) + '</script>').join('\n') + '\n<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\u003c') + '</script>\n</body>');
   return htmlResponse(html);
 }

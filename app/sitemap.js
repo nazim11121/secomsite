@@ -1,6 +1,6 @@
 import { lib } from './server-lib';
 export const dynamic = 'force-dynamic';
-const base = process.env.SITE_URL || 'https://secomsite-two.vercel.app';
+const base = (process.env.SITE_URL || 'https://secomsite-two.vercel.app').replace(/[/]+$/, '');
 export default function sitemap() {
   let products = [], types = [];
   try { const L = lib(); products = L.products(); types = L.types(); } catch (e) { /* sitemap still lists the main pages */ }

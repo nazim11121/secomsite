@@ -25,7 +25,7 @@ export async function GET(request, { params }) {
   if (!p) {
     return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found — VESTIA</title><p style="font-family:sans-serif;padding:32px">Product not found. <a href="/">Back to the shop</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
-  const origin = new URL(request.url).origin, url = origin + '/p/' + p.id, img = p.img ? origin + '/' + p.img : '';
+  const origin = (process.env.SITE_URL || new URL(request.url).origin).replace(/[/]+$/, ''), url = origin + '/p/' + p.id, img = p.img ? origin + '/' + p.img : '';
   const gender = GENDER[p.gender] || cap(p.gender), kind = cap(p.type);
   const title = p.name + ' — ' + gender + ' ' + kind + ' | VESTIA';
   const real = String(p.description || '').split(/\s+/).join(' ').trim();

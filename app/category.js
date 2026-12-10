@@ -39,7 +39,7 @@ export function categoryResponse(request, gender, typeKey) {
   if (!d) {
     return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found — VESTIA</title><p style="font-family:sans-serif;padding:32px">Nothing here. <a href="/">Back to the shop</a></p>', { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
-  const origin = new URL(request.url).origin, G = GENDERS[gender], K = d.kind ? d.kind.en : '';
+  const origin = (process.env.SITE_URL || new URL(request.url).origin).replace(/[/]+$/, ''), G = GENDERS[gender], K = d.kind ? d.kind.en : '';
   const path = '/' + gender + (d.kind ? '/' + d.kind.key : ''), url = origin + path;
   const prices = d.list.map((p) => p.price), lo = Math.round(Math.min(...prices)), hi = Math.round(Math.max(...prices));
   const kindNames = d.kinds.map((k) => k.en);
