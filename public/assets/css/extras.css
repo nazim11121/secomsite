@@ -145,3 +145,18 @@ table.cmpt td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:t
 /* --- product description --- */
 .pdesc{color:var(--mut);font-size:.92rem;line-height:1.55;margin:8px 0 12px;white-space:pre-line}
 .more-box{display:flex;flex-direction:column;align-items:center;gap:12px;margin:30px 0 6px}.more-box:empty{display:none}.more-n{color:var(--mut);font-size:.9rem}.more-box .btn{min-width:200px}
+/* --- demo login --- */
+.nav .login-btn{width:auto;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.login-btn.in{border-color:var(--a)}.login-btn.in .lg-i::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fd27f;margin-left:4px;vertical-align:middle}
+.login-box{text-align:center}.lg-ico{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;background:color-mix(in srgb,var(--a) 18%,transparent)}
+.login-box h3{margin:6px 0 0;font-size:1.3rem}.lg-sub{margin:0;color:var(--mut);font-size:.92rem}.login-box form{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.login-box #lgNum{text-align:center;font-size:1.15rem;letter-spacing:.04em}.login-box .err{min-height:1.1em;margin:0}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.crop-box .otp input{text-align:center;font-size:1.4rem;font-weight:700;padding:12px 0;width:100%;min-width:0}
+.lg-links{display:flex;justify-content:space-between;gap:10px}.linkbtn{background:none;border:0;color:var(--a);font:600 .85rem inherit;cursor:pointer;padding:4px 0}.linkbtn:disabled{color:var(--mut);cursor:default}
+@media(max-width:1180px){.nav .login-btn .lg-l{display:none}.nav .login-btn{width:42px;padding:0;justify-content:center}.login-btn.in .lg-l{display:none}}
+@media(max-width:420px){.nav .login-btn{width:38px}}
+.nav-login{display:none}
+@media(max-width:520px){.nav .login-btn{display:none}.nav-login{display:block}}
+/* medium laptops / tablets: keep the menu on one line now that the Login button is in the header */
+@media(min-width:861px) and (max-width:1180px){.nav{gap:12px}.links{gap:14px;margin-left:8px}.links a{white-space:nowrap;font-size:.86rem}.hsearch{min-width:130px}}
+@media(min-width:861px) and (max-width:1180px){.links a[href$="#how"]{display:none}.hsearch{min-width:110px}}
