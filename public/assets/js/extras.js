@@ -102,6 +102,7 @@
     on($('#fPrice'), 'input', e => { F.max = +e.target.value; applyFilter(); });
     new MutationObserver(updateCount).observe($('#grid'), { childList: true });
     onLang(paintFilters); paintFilters();
+    { const pk = window.VESTIA_PRESET && window.VESTIA_PRESET.t; if (pk && kinds.includes(pk)) { F.kind = pk; applyFilter(); } } // /women/saree opens with that kind chip selected
 
     // ================= 3. Product photo gallery =================
     $('#photoFrame').insertAdjacentHTML('afterend', '<div class="pgal" id="pgal" hidden></div>');

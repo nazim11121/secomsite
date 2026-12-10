@@ -516,7 +516,7 @@
     try { GUIDE = await (await fetch('api?action=sizeguide')).json(); } catch (e) { }
     if (st.cfg.wa) { const w = $('#social .wa'); if (w) w.href = 'https://wa.me/' + st.cfg.wa; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
-    { const pr = window.VESTIA_PRESET; if (pr) { st.gender = pr.g; st.kind = pr.t || ''; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === pr.g)); renderGrid(); if (!/^#p=/.test(location.hash)) { const go = () => setTimeout(() => $('#shop').scrollIntoView(), 80); document.readyState === 'complete' ? go() : addEventListener('load', go); }; } }
+    { const pr = window.VESTIA_PRESET; if (pr) { st.gender = pr.g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === pr.g)); renderGrid(); if (!/^#p=/.test(location.hash)) { const go = () => setTimeout(() => $('#shop').scrollIntoView(), 80); document.readyState === 'complete' ? go() : addEventListener('load', go); }; } }
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
     window.VESTIA.ready = true; document.dispatchEvent(new Event('vestia:ready'));
   })();
