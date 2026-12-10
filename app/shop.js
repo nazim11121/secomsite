@@ -27,6 +27,22 @@ export const kindMap = (lang) => { try { return Object.fromEntries(lib().types()
 
 const CLICK_FIX = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");var h=a&&a.getAttribute("href");if(h&&h.length>1&&h[0]==="#"&&h.slice(0,3)!=="#p="){var t=document.querySelector(h);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}},true);</script>';
 
+// Strip under the hero: real offers only. The owner can write their own with OFFERS (and OFFERS_BN), separated by |;
+// otherwise it is built from the catalogue (Sale/New tags, lowest price) and the settings that exist (free delivery, WhatsApp).
+function offers(all, lang) {
+  const bn = lang === 'bn', own = String((bn && process.env.OFFERS_BN) || process.env.OFFERS || '').split('|').map((x) => x.trim()).filter(Boolean);
+  if (own.length) return own;
+  const out = [], sale = all.filter((p) => p.tag === 'Sale').length, fresh = all.filter((p) => p.tag === 'New').length, free = Math.max(0, Number(process.env.FREE_DELIVERY_OVER) || 0);
+  const lo = all.length ? Math.round(Math.min(...all.map((p) => p.price))) : 0;
+  if (free) out.push(bn ? '$' + free + '-এর বেশি কিনলে ফ্রি ডেলিভারি' : 'Free delivery over $' + free);
+  if (sale) out.push(bn ? sale + 'টি স্টাইল সেলে' : sale + ' style' + (sale > 1 ? 's' : '') + ' on Sale');
+  if (fresh) out.push(bn ? fresh + 'টি নতুন স্টাইল' : fresh + ' new style' + (fresh > 1 ? 's' : ''));
+  if (lo) out.push(bn ? 'দাম শুরু $' + lo + ' থেকে' : 'Prices from $' + lo);
+  out.push(bn ? 'কেনার আগে নিজের মুখে ট্রাই-অন' : 'Try on with your own face before you buy');
+  if (String(process.env.WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '')) out.push(bn ? 'WhatsApp-এ অর্ডার করুন' : 'Order on WhatsApp');
+  return out;
+}
+
 // o: { request-derived origin, lang, path, alt, title, desc, image, headHtml, list, preset, ld[], verify, home }
 export function shopPage(o) {
   const lang = o.lang || 'en', all = (() => { try { return lib().products(); } catch (e) { return []; } })(), kinds = kindMap(lang);
@@ -44,9 +60,8 @@ export function shopPage(o) {
       return '<a class="tile" href="#shop" data-g="' + g + '"><img class="ld" ' + imgAttrs(hp.img, '(max-width:520px) 45vw, 260px', [384, 640]) + ' alt="' + esc(GN[lang][g] + ' – ' + (kinds[hp.type] || hp.type)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '><span>' + GN[lang][g] + '</span></a>';
     }).join('') + '</div>')
     .replace('<div class="marquee" id="marquee" aria-hidden="true"></div>', () => {
-      let names = []; try { names = lib().types().filter((t) => all.some((p) => p.type === t.key)).map((t) => (lang === 'bn' && t.bn ? t.bn : t.en)); } catch (e) { /* strip is decorative */ }
-      const row = names.map((n) => '<span>' + esc(n) + '</span>').join('');
-      return names.length ? '<div class="marquee" aria-hidden="true"><div class="mq-track">' + row + row + '</div></div>' : '';
+      const items = offers(all, lang), row = items.map((n) => '<span>' + esc(n) + '</span>').join('');
+      return items.length ? '<div class="marquee" aria-label="' + (lang === 'bn' ? 'অফার' : 'Offers') + '"><div class="mq-track">' + row + row + '</div></div>' : '';
     })
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
