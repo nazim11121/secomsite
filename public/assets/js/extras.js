@@ -193,6 +193,25 @@
     });
     onLang(() => { $('#quizBtn').textContent = X('quizBtn'); if (!$('#quiz').hidden) quizStep(); });
     $('#quizBtn').textContent = X('quizBtn');
+
+    // ================= 5. Motion: image skeleton + scroll reveal =================
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('js-fx');
+      const done = i => i.classList.add('ld');
+      document.addEventListener('load', e => { if (e.target.tagName === 'IMG') done(e.target); }, true);
+      document.addEventListener('error', e => { if (e.target.tagName === 'IMG') done(e.target); }, true);
+      const sweep = () => document.querySelectorAll('img:not(.ld)').forEach(i => { if (i.complete) done(i); });
+      const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }) : null;
+      const SEL = '#grid .card, #featGrid .card, .cat, .how .steps > div, .shop > h2, .arrivals > h2, .how > h2, .filters';
+      let n = 0;
+      const arm = () => {
+        sweep(); if (!io) return;
+        document.querySelectorAll(SEL).forEach(el => { if (el.dataset.rv) return; el.dataset.rv = '1'; el.classList.add('rv'); el.style.setProperty('--d', (n++ % 8) * 45 + 'ms'); io.observe(el); });
+      };
+      let raf = 0; const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(arm); };
+      ['#grid', '#featGrid', '#arrStage', '#quizBody', '#wishItems', '#cats'].forEach(q => { const el = $(q); if (el) new MutationObserver(soon).observe(el, { childList: true, subtree: true }); });
+      arm();
+    }
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();
