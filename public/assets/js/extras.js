@@ -234,6 +234,35 @@
       new MutationObserver(paintFree).observe($('#cartTotal'), { childList: true, characterData: true, subtree: true });
       onLang(paintFree); paintFree();
     }
+
+    // ================= 7. Recently viewed + "goes well with" =================
+    Object.assign(TXE.en, { recent: 'Recently viewed', pairWith: 'Goes well with', pairLike: 'You may also like' });
+    Object.assign(TXE.bn, { recent: 'সম্প্রতি দেখেছেন', pairWith: 'এর সাথে মানানসই', pairLike: 'আপনার আরও ভালো লাগতে পারে' });
+    const pcard = p => '<button type="button" class="pc" data-id="' + p.id + '">' + pic(p) + '<span>' + esc(pname(p)) + '</span><b>' + money(p.price) + '</b></button>';
+    // recently viewed row on the home page
+    $('#how').insertAdjacentHTML('beforebegin', '<section class="shop recent" id="recent" hidden><h2 id="recentH"></h2><div class="prow" id="rRow"></div></section>');
+    let recent = store.get('recent', []).filter(id => byId(id));
+    function renderRecent() {
+      const l = recent.map(byId).filter(Boolean); $('#recent').hidden = !l.length;
+      $('#recentH').textContent = X('recent'); $('#rRow').innerHTML = l.map(pcard).join('');
+    }
+    function pushRecent() { if (!st.cur) return; recent = [st.cur.id, ...recent.filter(x => x !== st.cur.id)].slice(0, 12); store.set('recent', recent); renderRecent(); }
+    // complementary product kinds (heuristic, edit freely)
+    const COMP = { saree: ['bag'], threepiece: ['bag'], dress: ['bag'], burkha: ['bag'], suit: ['bag', 'shirt'], frock: [], bag: ['saree', 'threepiece', 'dress', 'burkha'], shirt: ['suit', 'tshirt'], tshirt: ['shirt'], panjabi: ['shirt'] };
+    $('#revH').insertAdjacentHTML('beforebegin', '<div id="pair" hidden><h4 id="pairH"></h4><div class="prow" id="pairRow"></div></div>');
+    function renderPair() {
+      const c = st.cur; if (!c) return;
+      const rank = (a, b) => (b.ra - a.ra) || (b.rc - a.rc);
+      let list = st.products.filter(p => p.id !== c.id && p.gender === c.gender && p.img && (COMP[c.type] || []).includes(p.type)).sort(rank).slice(0, 4), comp = true;
+      if (list.length < 2) { comp = false; list = st.products.filter(p => p.id !== c.id && p.gender === c.gender && p.type === c.type && p.img).sort((a, b) => Math.abs(a.price - c.price) - Math.abs(b.price - c.price)).slice(0, 4); }
+      $('#pair').hidden = !list.length; $('#pairH').textContent = X(comp ? 'pairWith' : 'pairLike'); $('#pairRow').innerHTML = list.map(pcard).join('');
+    }
+    on($('#pairRow'), 'click', e => { const b = e.target.closest('.pc'); if (b) { openStudio(byId(b.dataset.id)); $('#studio .studio-box').scrollTo({ top: 0 }); } });
+    on($('#rRow'), 'click', e => { const b = e.target.closest('.pc'); if (b) openStudio(byId(b.dataset.id)); });
+    new MutationObserver(() => { pushRecent(); renderPair(); }).observe($('#spName'), { childList: true, characterData: true, subtree: true });
+    if (st.cur) { pushRecent(); renderPair(); }
+    onLang(() => { renderRecent(); renderPair(); });
+    renderRecent();
   };
   if (window.VESTIA && window.VESTIA.ready) init(); else document.addEventListener('vestia:ready', init, { once: true });
 })();
