@@ -21,7 +21,7 @@ function db() {
   // migration: admin-managed columns
   const cols = _db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
   const migrated = !cols.includes('name_bn');
-  for (const [c, def] of [['name_bn', "TEXT DEFAULT ''"], ['active', 'INTEGER DEFAULT 1'], ['featured', 'INTEGER DEFAULT 0'], ['sort', 'INTEGER DEFAULT 0'], ['images', "TEXT DEFAULT ''"]])
+  for (const [c, def] of [['name_bn', "TEXT DEFAULT ''"], ['active', 'INTEGER DEFAULT 1'], ['featured', 'INTEGER DEFAULT 0'], ['sort', 'INTEGER DEFAULT 0'], ['images', "TEXT DEFAULT ''"], ['description', "TEXT DEFAULT ''"], ['description_bn', "TEXT DEFAULT ''"]])
     if (!cols.includes(c)) _db.exec(`ALTER TABLE products ADD COLUMN ${c} ${def}`);
   // first run only: seed products from data/catalog.json. After that the database is the source of truth (admin panel).
   if (_db.prepare('SELECT COUNT(*) c FROM products').get().c === 0) {
@@ -234,4 +234,5 @@ async function vton(req, send, d, ip) {
   } catch (e) { return send(e.code || 504, { error: e.message }); }
 }
 
-module.exports = { handle, products, PUB };
+const types = () => db().prepare('SELECT key,en,bn,sizes FROM types ORDER BY sort,key').all();
+module.exports = { handle, products, types, PUB };

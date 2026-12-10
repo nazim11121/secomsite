@@ -62,7 +62,7 @@
   }
   $('#gtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.g = b.dataset.g; PG.p = 1; $$('#gtabs button').forEach(x => x.classList.toggle('on', x === b)); renderProducts(); };
   ['pq', 'pkind', 'pstatus'].forEach(id => $('#' + id).oninput = () => { PG.p = 1; renderProducts(); });
-  const save = async (p, patch) => api('admin_product_save', { id: p.id, name: p.name, name_bn: p.name_bn, gender: p.gender, type: p.type, price: p.price, tag: p.tag, img: p.img, images: p.images ? p.images.split('|').filter(Boolean) : [], featured: !!p.featured, active: !!p.active, sort: p.sort, ...patch });
+  const save = async (p, patch) => api('admin_product_save', { id: p.id, name: p.name, name_bn: p.name_bn, gender: p.gender, type: p.type, price: p.price, tag: p.tag, img: p.img, images: p.images ? p.images.split('|').filter(Boolean) : [], description: p.description || '', description_bn: p.description_bn || '', featured: !!p.featured, active: !!p.active, sort: p.sort, ...patch });
   $('#ptable').onclick = async e => {
     const b = e.target.closest('button[data-act]'); if (!b) return; const p = st.products.find(x => x.id === +b.closest('tr').dataset.id), act = b.dataset.act;
     try {
@@ -91,7 +91,7 @@
   };
   function openProduct(p) {
     const f = $('#pform'); f.reset(); $('#perr').textContent = ''; $('#pttl').textContent = p ? 'Edit product' : 'Add product'; f.dataset.id = p ? p.id : '';
-    if (p) { for (const k of ['name', 'name_bn', 'gender', 'type', 'price', 'tag', 'sort', 'img']) f[k].value = p[k] ?? ''; f.featured.checked = !!p.featured; f.active.checked = !!p.active; }
+    if (p) { for (const k of ['name', 'name_bn', 'description', 'description_bn', 'gender', 'type', 'price', 'tag', 'sort', 'img']) f[k].value = p[k] ?? ''; f.featured.checked = !!p.featured; f.active.checked = !!p.active; }
     else { f.gender.value = ['women', 'men', 'kids'].includes(st.g) ? st.g : 'women'; f.active.checked = true; }
     gal = p && p.images ? p.images.split('|').filter(Boolean) : []; renderGal(); prev(); $('#pdlg').showModal();
   }
@@ -107,7 +107,7 @@
   $('#pform').onsubmit = async e => {
     e.preventDefault(); const f = e.target;
     try {
-      await api('admin_product_save', { id: +f.dataset.id || 0, name: f.name.value, name_bn: f.name_bn.value, gender: f.gender.value, type: f.type.value, price: f.price.value, tag: f.tag.value, sort: f.sort.value, img: f.img.value.trim(), images: gal, featured: f.featured.checked, active: f.active.checked });
+      await api('admin_product_save', { id: +f.dataset.id || 0, name: f.name.value, name_bn: f.name_bn.value, gender: f.gender.value, type: f.type.value, price: f.price.value, tag: f.tag.value, sort: f.sort.value, img: f.img.value.trim(), images: gal, description: f.description.value, description_bn: f.description_bn.value, featured: f.featured.checked, active: f.active.checked });
       $('#pdlg').close(); toast('Saved'); await loadProducts();
     } catch (er) { $('#perr').textContent = er.message; }
   };

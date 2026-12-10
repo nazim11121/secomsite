@@ -102,6 +102,13 @@
     on($('#fPrice'), 'input', e => { F.max = +e.target.value; applyFilter(); });
     new MutationObserver(updateCount).observe($('#grid'), { childList: true });
     onLang(paintFilters); paintFilters();
+    // footer department links filter in place (no page change), exactly like the top menu; real hrefs stay for search engines
+    on($('#seoLinks'), 'click', e => {
+      const a = e.target.closest('a'); if (!a) return; const m = (a.getAttribute('href') || '').match(/^[/](women|men|kids)(?:[/]([a-z0-9_-]+))?$/); if (!m) return;
+      e.preventDefault(); const pb = $('#pills button[data-g="' + m[1] + '"]'); if (pb) pb.click(); F.kind = m[2] && kinds.includes(m[2]) ? m[2] : ''; applyFilter();
+      $('#shop').scrollIntoView({ behavior: 'smooth' });
+    });
+    { const pk = window.VESTIA_PRESET && window.VESTIA_PRESET.t; if (pk && kinds.includes(pk)) { F.kind = pk; applyFilter(); } } // /women/saree opens with that kind chip selected
 
     // ================= 3. Product photo gallery =================
     $('#photoFrame').insertAdjacentHTML('afterend', '<div class="pgal" id="pgal" hidden></div>');
@@ -109,12 +116,12 @@
     const gList = () => (st.cur ? [st.cur.img, ...(st.cur.imgs || [])].filter(Boolean) : []);
     function paintGal() {
       const l = gList(), box = $('#pgal'); box.hidden = l.length < 2;
-      box.innerHTML = l.length < 2 ? '' : l.map((src, k) => '<button type="button" class="gt' + (k === gIdx ? ' on' : '') + '" data-k="' + k + '"><img src="/' + esc(src) + '" alt=""></button>').join('');
+      box.innerHTML = l.length < 2 ? '' : l.map((src, k) => '<button type="button" class="gt' + (k === gIdx ? ' on' : '') + '" data-k="' + k + '"><img src="' + V.oimg(src, 256) + '" alt=""></button>').join('');
     }
     function showGal(i) {
       const l = gList(); if (l.length < 2) return; gIdx = (i + l.length) % l.length;
       if (st.result) $('#stBack').click();
-      const im = $('#photoFrame img.big'); if (im) im.src = l[gIdx];
+      const im = $('#photoFrame img.big'); if (im) { im.removeAttribute('srcset'); im.src = V.oimg(l[gIdx], 828); }
       paintGal();
     }
     on($('#pgal'), 'click', e => { const b = e.target.closest('.gt'); if (b) showGal(+b.dataset.k); });
@@ -279,7 +286,7 @@
     function paintCmp() {
       $$('.cmpb').forEach(b => { const o = cmp.includes(+b.dataset.id); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
       const items = cmp.map(byId).filter(Boolean); $('#cmpBar').hidden = !items.length;
-      $('#cmpTh').innerHTML = items.map(p => '<img src="/' + esc(p.img) + '" alt="' + esc(pname(p)) + '">').join('');
+      $('#cmpTh').innerHTML = items.map(p => '<img src="' + V.oimg(p.img, 256) + '" alt="' + esc(pname(p)) + '">').join('');
       $('#cmpGo').textContent = X('cmp') + ' (' + items.length + ')'; $('#cmpClr').textContent = X('cmpClear');
     }
     function toggleCmp(id) {

@@ -39,8 +39,11 @@
   const open = el => { el.hidden = false; document.body.classList.add('lock'); };
   const close = el => { el.hidden = true; if (el.id === 'studio' && location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search); if (!$$('.modal:not([hidden]), .drawer:not([hidden])').length) document.body.classList.remove('lock'); };
   // product photo, or a neutral placeholder (never fake art) until a real photo exists
+  // resized WebP via the Next.js image optimizer; falls back to the original file if that fails
+  const oimg = (src, w) => '/_next/image?url=' + encodeURIComponent('/' + src) + '&w=' + w + '&q=75';
+  const imgSet = (src, big) => { const ws = big ? [640, 828, 1080] : [384, 640]; return 'src="' + oimg(src, big ? 828 : 384) + '" srcset="' + ws.map(w => oimg(src, w) + ' ' + w + 'w').join(', ') + '" sizes="' + (big ? '(max-width:860px) 100vw, 480px' : '(max-width:520px) 50vw, 300px') + '" ' + `onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/${src}'"`; };
   const pic = (p, cls = '') => p.img
-    ? '<img class="' + cls + '" src="' + esc(p.img) + '" alt="' + esc(pname(p)) + '" loading="lazy">'
+    ? '<img class="' + cls + '" ' + imgSet(p.img, cls === 'big') + ' alt="' + esc(pname(p)) + '" loading="lazy">'
     : '<div class="ph ' + cls + '"><span>' + esc(tname(p.type)) + '</span><small>' + esc(t('ph.soon')) + '</small></div>';
   // map the server's English error messages to the current language
   function errMsg(m) {
@@ -61,7 +64,7 @@
   }
   function renderGrid(light) {
     const q = st.q;
-    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) &&
+    let l = st.products.filter(p => (st.gender === 'all' || p.gender === st.gender) && (!st.kind || p.type === st.kind) &&
       (p.name + ' ' + (BN_NAMES[p.name] || '') + ' ' + I18N.en[TYPEKEY(p.type)] + ' ' + I18N.bn[TYPEKEY(p.type)]).toLowerCase().includes(q));
     if (st.pass) l = l.filter(st.pass);
     if (st.sort) l = [...l].sort((a, b) => st.sort === 'lo' ? a.price - b.price : st.sort === 'hi' ? b.price - a.price : st.sort === 'new' ? b.id - a.id : (b.ra - a.ra) || (b.rc - a.rc));
@@ -124,7 +127,7 @@
       a.onclick = () => openStudio(p); return a;
     }
   }
-  function setGender(g) { st.gender = g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
+  function setGender(g) { st.gender = g; st.kind = ''; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === g)); renderGrid(); $('#navlinks').classList.remove('open'); }
   $$('#pills button').forEach(b => b.onclick = () => setGender(b.dataset.g));
   $$('#navlinks a[data-g]').forEach(a => a.addEventListener('click', () => setGender(a.dataset.g)));
   const setQ = v => { st.q = v.trim().toLowerCase(); $('#search').value = v; $('#hSearch').value = v; renderGrid(); };
@@ -179,7 +182,7 @@
     $('#tryBtn').textContent = t('try'); setFb(false);
   }
   function fillStudioText() {
-    $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price);
+    $('#spCat').textContent = gname(st.cur.gender) + ' · ' + tname(st.cur.type); $('#spName').textContent = pname(st.cur); $('#spPrice').textContent = money(st.cur.price); { const dd = (st.lang === 'bn' && st.cur.description_bn) || st.cur.description || ''; $('#spDesc').textContent = dd; $('#spDesc').hidden = !dd; }
     $('#spGender').textContent = gname(st.cur.gender); setJump(); $('#to3d').href = 'studio.html?p=' + st.cur.id;
     const img = $('#photoFrame img'); if (img && !st.result) img.alt = pname(st.cur);
     if (!st.result && st.cur.img && !st.cur.head && !['bag', 'burkha'].includes(st.cur.type)) $('#tryErr').textContent = t('err.nohead');
@@ -498,7 +501,7 @@
   };
 
   // small public API for assets/js/extras.js (wishlist, compare, quiz, filters ...)
-  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx, sizesOf: p => SIZE_BY_TYPE[p.type] || SIZES[p.gender] };
+  window.VESTIA = { st, $, $$, esc, t, pname, gname, tname, tag, money, pic, oimg, mkCard, openStudio, toast, renderGrid: () => renderGrid(true), open, close, selectIdx, sizesOf: p => SIZE_BY_TYPE[p.type] || SIZES[p.gender] };
 
   // ---------- boot ----------
   applyLang();
@@ -513,6 +516,7 @@
     try { GUIDE = await (await fetch('api?action=sizeguide')).json(); } catch (e) { }
     if (st.cfg.wa) { const w = $('#social .wa'); if (w) w.href = 'https://wa.me/' + st.cfg.wa; }
     renderHome(); renderGrid(); renderCart(); loadHomeReviews();
+    { const pr = window.VESTIA_PRESET; if (pr) { st.gender = pr.g; $$('#pills button').forEach(x => x.classList.toggle('on', x.dataset.g === pr.g)); renderGrid(); if (!/^#p=/.test(location.hash)) { const go = () => setTimeout(() => $('#shop').scrollIntoView(), 80); document.readyState === 'complete' ? go() : addEventListener('load', go); }; } }
     const m = location.hash.match(/^#p=(\d+)$/); const dp = m && st.products.find(p => p.id === +m[1]); if (dp) openStudio(dp);
     window.VESTIA.ready = true; document.dispatchEvent(new Event('vestia:ready'));
   })();
