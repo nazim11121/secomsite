@@ -110,3 +110,22 @@ table.cmpt td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:t
 .lv-box{max-width:420px;width:100%;text-align:center}
 .lv-box img{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:var(--bg2)}
 .lv-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+
+/* --- header fit on phones --- */
+.only-m{display:none}
+@media(max-width:560px){
+  .looks-btn{display:none}
+  .links .only-m{display:block}
+}
+@media(max-width:420px){
+  .nav .icon{width:34px;height:34px;font-size:.95rem}
+  .nav .lang{height:34px}
+  .nav .actions{gap:4px}
+  .nav{gap:6px}
+}
+@media(max-width:380px){
+  .nav{padding-inline:8px;gap:4px}
+  .logo{font-size:1rem}
+  .nav .icon{width:32px;height:32px}
+  .nav .actions{gap:3px}
+}

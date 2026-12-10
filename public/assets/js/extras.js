@@ -339,14 +339,17 @@
       const l = L.read(); const c = $('#looksCount'); c.textContent = l.length; c.hidden = !l.length;
       $('#looksTitle').textContent = X('looks'); $('#looksNote').textContent = l.length ? X('looksNote') : X('looksEmpty'); $('#looksClr').textContent = X('looksClear'); $('#looksClr').hidden = !l.length;
       $('#lookGrid').innerHTML = l.map(x => '<button type="button" data-t0="' + x.t + '"><img src="' + x.img + '" alt=""></button>').join('');
-      $('#looksBtn').setAttribute('aria-label', X('looks'));
+      $('#looksBtn').setAttribute('aria-label', X('looks')); $('#looksLink').textContent = '🖼 ' + X('looks');
     }
     function openLook(x) {
       curLook = x; $('#lvImg').src = x.img; $('#lvDl').href = x.img; $('#lvDl').textContent = X('lkDl'); $('#lvShare').textContent = X('lkShare');
       $('#lvProd').textContent = X('lkProd'); $('#lvProd').hidden = !byId(x.id); $('#lvDel').textContent = X('lkDel');
       close($('#looksDrawer')); open($('#lookView'));
     }
-    on($('#looksBtn'), 'click', () => { renderLooks(); open($('#looksDrawer')); });
+    $('#navlinks').insertAdjacentHTML('beforeend', '<a href="#" id="looksLink" class="only-m"></a>'); // phones: My looks lives in the menu
+    const openLooks = () => { renderLooks(); open($('#looksDrawer')); };
+    on($('#looksBtn'), 'click', openLooks);
+    on($('#looksLink'), 'click', e => { e.preventDefault(); $('#navlinks').classList.remove('open'); openLooks(); });
     on($('#looksDrawer'), 'click', e => {
       if (e.target.id === 'looksDrawer' || e.target.closest('[data-lclose]')) return close($('#looksDrawer'));
       if (e.target.closest('#looksClr')) return L.clear();

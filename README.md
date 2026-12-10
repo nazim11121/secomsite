@@ -37,3 +37,6 @@ Open http://localhost:3000
 - **Size guide:** `data/sizeguide.json` (approximate standard inch charts, replace with your own).
 - **Product pages:** `/p/<id>` (server-rendered, Open Graph + JSON-LD), listed in `/sitemap.xml`. Set `SITE_URL` for the sitemap/robots domain.
 - **Free-delivery progress bar (optional):** set `FREE_DELIVERY_OVER` (USD, e.g. 300) to show "Add $X more for free delivery" in the cart. It is only a message; set your real delivery policy accordingly.
+
+## Storefront UX extras (`public/assets/js/extras.js`, `extras.css`, `looks.js`)
+Wishlist (♡), shop filters + more sort options, product photo gallery (Admin → product → *Extra photos*), "Find my style" quiz, motion (skeleton/fade-in/scroll reveal, auto-off with *reduced motion*), sticky add-to-cart bar on phones, recently viewed + "goes well with", compare (up to 3), share a try-on look and a *My looks* history (saved only in the visitor's browser). The quiz occasion/pairing tables (`OCC`, `COMP` in `extras.js`) are simple heuristics: edit them to match your catalogue. `extras.js` talks to `app.js` only through `window.VESTIA`.
