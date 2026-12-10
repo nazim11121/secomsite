@@ -1,5 +1,5 @@
 // Builds the interactive shop page (home + every category page, English and Bangla) from views/index.html,
-// with server-rendered head, product cards, footer links and an "about" paragraph for search engines.
+// with server-rendered head, product cards, footer links for search engines.
 import { readView, htmlResponse } from './views';
 import { lib } from './server-lib';
 import { imgAttrs } from './img';
@@ -12,8 +12,7 @@ export const CSS = `.cat-head{margin-bottom:14px}.crumbs{font-size:.85rem;color:
 .cat-head .sib a.on,.cat-head .sib a:hover{background:var(--grad);color:#fff;border-color:transparent}
 .hero p.h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.02em;font-size:clamp(2.6rem,6.5vw,5.2rem);line-height:1.02;margin:0 0 .4em}
 .hero p.h1 em{font-style:italic;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.clink{display:block;color:inherit;text-decoration:none}
-.seo-about{max-width:900px;margin:0 auto;padding:30px clamp(14px,4vw,40px);color:var(--mut);line-height:1.65}.seo-about h2{color:var(--ink);font-size:1.2rem}.seo-about a{color:var(--ink);font-weight:600}`;
+.clink{display:block;color:inherit;text-decoration:none}`;
 
 // server-rendered product card (the page script replaces it with the interactive one)
 export function card(p, lang, kinds) {
@@ -25,10 +24,6 @@ export function card(p, lang, kinds) {
 
 export const kindMap = (lang) => { try { return Object.fromEntries(lib().types().map((t) => [t.key, lang === 'bn' && t.bn ? t.bn : t.en])); } catch (e) { return {}; } };
 
-const TXT = {
-  en: { about: (kinds, lo) => 'VESTIA is an online fashion store for women, men and kids. Browse ' + kinds + (lo ? ' with prices from $' + lo : '') + '. Every product can be tried on virtually with your own photo before you buy.', h: 'About VESTIA', dep: 'Shop by department' },
-  bn: { about: (kinds, lo) => 'VESTIA মহিলা, পুরুষ ও শিশুদের জন্য একটি অনলাইন ফ্যাশন স্টোর। ' + kinds + (lo ? ' দেখুন, দাম শুরু $' + lo + ' থেকে' : ' দেখুন') + '। কেনার আগে প্রতিটি পণ্য নিজের ছবিতে ভার্চুয়ালি ট্রাই-অন করে দেখতে পারবেন।', h: 'VESTIA সম্পর্কে', dep: 'বিভাগ অনুযায়ী কিনুন' },
-};
 
 const CLICK_FIX = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");var h=a&&a.getAttribute("href");if(h&&h.length>1&&h[0]==="#"&&h.slice(0,3)!=="#p="){var t=document.querySelector(h);if(t){e.preventDefault();t.scrollIntoView({behavior:"smooth"});}}},true);</script>';
 
@@ -38,10 +33,6 @@ export function shopPage(o) {
   let html = readView('index.html');
   const base = lang === 'bn' ? '<base href="/">' : o.preset ? '<base href="/">' : '';
   const feat = all.filter((p) => p.featured).slice(0, 8);
-  const lo = all.length ? Math.round(Math.min(...all.map((p) => p.price))) : 0;
-  const usedKinds = (() => { try { return lib().types().filter((t) => all.some((p) => p.type === t.key)).map((t) => (lang === 'bn' && t.bn ? t.bn : t.en)); } catch (e) { return []; } })();
-  const T = TXT[lang];
-  const about = o.home ? '<section class="seo-about"><h2>' + T.h + '</h2><p>' + esc(T.about(usedKinds.join(lang === 'bn' ? ', ' : ', '), lo)) + '</p></section>' : '';
   const headTail = (o.verify || '') + (o.preset ? '<style>' + CSS + '</style>\n<script>window.VESTIA_PRESET=' + JSON.stringify(o.preset) + ';</script>\n' : '<style>' + CSS + '</style>\n') +
     (o.ld || []).map((x) => '<script type="application/ld+json">' + JSON.stringify(x).split('<').join('\\u003c') + '</script>').join('\n') + '\n';
   html = html
@@ -54,7 +45,7 @@ export function shopPage(o) {
     }).join('') + '</div>')
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + feat.map((p) => card(p, lang, kinds)).join('') + '</div>')
     .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
-    .replace('<footer>', () => about + '<footer>');
+    .replace('href="/about"', () => 'href="' + (lang === 'bn' ? '/bn' : '') + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (lang === 'bn' ? '/bn' : '/') + '"');
   if (o.headHtml) {
     html = html.replace('<h1 data-i18n-html="hero.h1">', () => '<p class="h1" data-i18n-html="hero.h1">').replace('first.</h1>', () => 'first.</p>')
       .replace('<h2 data-i18n="shop.title">The collection</h2>', () => o.headHtml);
@@ -66,3 +57,37 @@ export function shopPage(o) {
 }
 
 export { GN };
+
+// Non-shop pages (About, product, track) are built on the SAME template, so header, footer, cart, search and
+// language switch are identical everywhere. The shop sections stay in the DOM (hidden) so the page script runs unchanged.
+// o: { origin, lang ('en'|'bn'|'auto'), path, alt, title, desc, image, type, noindex, ld[], css, links[], body, mainClass, scripts, langMode }
+export function contentPage(o) {
+  const lang = o.lang === 'bn' ? 'bn' : 'en', bn = lang === 'bn', pre = bn ? '/bn' : '';
+  const all = (() => { try { return lib().products(); } catch (e) { return []; } })();
+  let html = readView('index.html');
+  const switcher = o.langMode === 'reload'
+    ? 'try{localStorage.setItem("lang",(localStorage.getItem("lang")==="bn")?"en":"bn")}catch(x){}location.reload()'
+    : 'try{localStorage.setItem("lang","' + (bn ? 'en' : 'bn') + '")}catch(x){}location.href="' + (o.alt ? (bn ? o.alt.en : o.alt.bn) : '/') + '"';
+  const lq = pre + '/?q=';
+  const guard = '<script>(function(){var d=document;d.addEventListener("click",function(e){var t=e.target;if(t.closest&&t.closest("#langBtn")){e.stopImmediatePropagation();e.preventDefault();' + switcher + '}' +
+    'var al=t.closest&&t.closest("#suggest .all");if(al){e.stopImmediatePropagation();e.preventDefault();var h=d.getElementById("hSearch");location.href="' + (bn ? '/bn?q=' : '/?q=') + '"+encodeURIComponent(h&&h.value||"")}},true);' +
+    'd.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="hSearch"){e.stopImmediatePropagation();e.preventDefault();location.href="' + (bn ? '/bn?q=' : '/?q=') + '"+encodeURIComponent(e.target.value||"")}},true)})();</script>';
+  const stored = o.lang === 'auto' ? '' : '<script>try{localStorage.setItem("lang","' + lang + '")}catch(e){}</script>';
+  html = html
+    .replace('<html lang="en">', () => '<html lang="' + lang + '">')
+    .replace('<head>', () => '<head>\n<base href="/">' + stored)
+    .replace('<a class="logo" href="#top">', () => '<a class="logo" href="' + (bn ? '/bn' : '/') + '">')
+    .replace('href="#shop" data-g="women"', () => 'href="' + pre + '/women" data-g="women"')
+    .replace('href="#shop" data-g="men"', () => 'href="' + pre + '/men" data-g="men"')
+    .replace('href="#shop" data-g="kids"', () => 'href="' + pre + '/kids" data-g="kids"')
+    .replace('href="#how"', () => 'href="' + (bn ? '/bn' : '/') + '#how"')
+    .replace('<main id="top">', () => '<main id="top" hidden style="display:none">')
+    .replace('</main>', () => '</main>\n<main class="page ' + (o.mainClass || '') + '">' + o.body + '</main>')
+    .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(all, lang) + '</nav>')
+    .replace('href="/about"', () => 'href="' + pre + '/about"').replace('id="sfHome" href="/"', () => 'id="sfHome" href="' + (bn ? '/bn' : '/') + '"')
+    .replace('</body>', () => guard + (o.scripts || '') + '</body>');
+  html = applyHead(html, { origin: o.origin, path: o.path, title: o.title, desc: o.desc, image: o.image, lang, alt: o.alt, type: o.type || 'website', noindex: o.noindex });
+  const links = (o.links || []).map((h) => '<link rel="stylesheet" href="' + h + '">').join('');
+  html = html.replace('</head>', () => links + (o.css ? '<style>' + o.css + '</style>' : '') + (o.ld || []).map((x) => '<script type="application/ld+json">' + JSON.stringify(x).split('<').join('\u003c') + '</script>').join('\n') + '\n</head>');
+  return htmlResponse(html);
+}

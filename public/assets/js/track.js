@@ -8,7 +8,7 @@
   }[lang];
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   $('#tkTitle').textContent = TX.title; $('#tkHelp').textContent = TX.help; $('#tkId').placeholder = TX.id; $('#tkContact').placeholder = TX.contact;
-  $('#tkBtn').textContent = TX.go; $('#tkShop').textContent = TX.shop; $('#tkBack').textContent = TX.back; document.title = TX.title + ' — VESTIA';
+  $('#tkBtn').textContent = TX.go; if ($('#tkShop')) $('#tkShop').textContent = TX.shop; $('#tkBack').textContent = TX.back; document.title = TX.title + ' — VESTIA';
   const FLOW = ['Pending', 'Confirmed', 'Shipped', 'Delivered'];
   const fmt = d => new Date(d).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const q = new URLSearchParams(location.search); if (q.get('id')) $('#tkId').value = q.get('id');

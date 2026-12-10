@@ -1,16 +1,16 @@
 // Product page for both languages: /p/<id> and /bn/p/<id> (server-rendered, Open Graph + JSON-LD)
-import { htmlResponse } from './views';
 import { lib } from './server-lib';
 import { imgAttrs } from './img';
-import { siteOrigin, esc, GN, headMeta, ratingMarkupOn } from './seo';
+import { siteOrigin, esc, GN, ratingMarkupOn } from './seo';
+import { contentPage } from './shop';
 
 const CSS = `.pp{max-width:1000px;margin:0 auto;padding:clamp(16px,4vw,40px) 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .pp .pic{border-radius:18px;overflow:hidden;background:var(--bg2);aspect-ratio:3/4}.pp .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
 .pp h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:4px 0}.pp .price{font-size:1.6rem;font-weight:800;margin:8px 0}.pp .cta{display:grid;gap:10px;margin:18px 0}
+.pp .crumbs a{color:inherit;text-decoration:none}.pp .crumbs a:hover{text-decoration:underline}
 .about{margin-top:8px}.about h2{font-size:1.1rem}.about p{color:var(--mut);line-height:1.6}.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0}.spec dt{color:var(--mut);font-size:.85rem}.spec dd{margin:0;font-weight:600}
 .pp .rel{grid-column:1/-1}.pp .rel h2{font-size:1.2rem}.rel .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .rel a{display:block;color:inherit;text-decoration:none}.rel img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}.rel span{display:block;font-size:.85rem;margin-top:6px}
-.langsw{margin-left:auto;font-size:.85rem;color:var(--mut)}
 @media(max-width:720px){.pp{grid-template-columns:1fr}}`;
 
 const T = {
@@ -45,19 +45,7 @@ export function productResponse(request, id, lang = 'en') {
   const wa = String(process.env.WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '');
   const waText = encodeURIComponent(t.waHi + name + ' — $' + Math.round(p.price)) + '%0A' + encodeURIComponent(url);
   const rel = all.filter((x) => x.gender === p.gender && x.id !== p.id && x.img).slice(0, 4);
-  const meta = headMeta({ origin, path, title, desc, image: p.img || undefined, type: 'product', lang, alt: { en: '/p/' + p.id, bn: '/bn/p/' + p.id } });
-  const html = `<!DOCTYPE html>
-<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-${meta}
-<link rel="stylesheet" href="/assets/css/style.css">
-<script>(function(){var d=document.documentElement,t=localStorage.getItem('theme');d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');${bn ? 'try{localStorage.setItem("lang","bn")}catch(e){}' : ''}})();</script>
-<style>${CSS}</style>
-<script type="application/ld+json">${JSON.stringify([ld, bc]).split('<').join('\\u003c')}</script>
-</head><body>
-<header class="nav"><a class="logo" href="${bn ? '/bn' : '/'}">VEST<span>IA</span></a><nav class="links"><a href="${pre}/women">${GN[lang].women}</a><a href="${pre}/men">${GN[lang].men}</a><a href="${pre}/kids">${GN[lang].kids}</a><a href="/studio.html">${t.studio}</a><a href="/track">${t.track}</a><a class="langsw" hreflang="${bn ? 'en' : 'bn'}" href="${bn ? '' : '/bn'}/p/${p.id}">${t.lang}</a></nav></header>
-<main class="pp">
-  <nav class="crumbs" aria-label="Breadcrumb" style="grid-column:1/-1;font-size:.85rem;color:var(--mut)"><a href="${bn ? '/bn' : '/'}">${t.home}</a> › <a href="${pre}/${p.gender}">${esc(gender)}</a> › <a href="${pre}/${p.gender}/${esc(p.type)}">${esc(kind)}</a> › ${esc(name)}</nav>
+  const body = `<nav class="crumbs" aria-label="Breadcrumb" style="grid-column:1/-1;font-size:.85rem;color:var(--mut)"><a href="${bn ? '/bn' : '/'}">${t.home}</a> › <a href="${pre}/${p.gender}">${esc(gender)}</a> › <a href="${pre}/${p.gender}/${esc(p.type)}">${esc(kind)}</a> › ${esc(name)}</nav>
   <div class="pic">${img ? '<img ' + imgAttrs(p.img, '(max-width:720px) 100vw, 480px', [640, 828, 1080]) + ' alt="' + esc(name + ' – ' + kind + ' (' + gender + ')') + '" fetchpriority="high">' : ''}</div>
   <div>
     <p class="eyebrow">${esc(gender)} · ${esc(kind)}</p>
@@ -70,7 +58,6 @@ ${meta}
     </div>
     ${about}
   </div>
-  ${rel.length ? '<section class="rel"><h2>' + t.more + ' ' + esc(gender) + '</h2><div class="row">' + rel.map((r) => '<a href="' + pre + '/p/' + r.id + '"><img ' + imgAttrs(r.img, '(max-width:520px) 45vw, 200px', [256, 384]) + ' alt="' + esc(((bn && r.bn) || r.name) + ' – ' + ((types.find((x) => x.key === r.type) || {}).en || r.type)) + '" loading="lazy"><span>' + esc((bn && r.bn) || r.name) + ' · $' + Math.round(r.price) + '</span></a>').join('') + '</div></section>' : ''}
-</main></body></html>`;
-  return htmlResponse(html);
+  ${rel.length ? '<section class="rel"><h2>' + t.more + ' ' + esc(gender) + '</h2><div class="row">' + rel.map((r) => '<a href="' + pre + '/p/' + r.id + '"><img ' + imgAttrs(r.img, '(max-width:520px) 45vw, 200px', [256, 384]) + ' alt="' + esc(((bn && r.bn) || r.name) + ' – ' + ((types.find((x) => x.key === r.type) || {}).en || r.type)) + '" loading="lazy"><span>' + esc((bn && r.bn) || r.name) + ' · $' + Math.round(r.price) + '</span></a>').join('') + '</div></section>' : ''}`;
+  return contentPage({ origin, lang, path, alt: { en: '/p/' + p.id, bn: '/bn/p/' + p.id }, title, desc, image: p.img || undefined, type: 'product', ld: [ld, bc], css: CSS, body, mainClass: 'pp' });
 }
