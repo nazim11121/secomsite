@@ -30,6 +30,7 @@
     <a href="#how" data-i18n="nav.tryon">Virtual try-on</a>
     <a href="studio.html" class="new3d" data-i18n="nav.studio">Try-on Studio</a>
     <a href="/track" data-i18n="nav.track">Track order</a>
+    <a href="#" class="nav-login" id="navLogin">Login</a>
   </nav>
   <div class="hsearch" id="hsearch">
     <input id="hSearch" type="search" autocomplete="off" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search saree, shirt, tee…" aria-label="Search">
@@ -39,6 +40,7 @@
     <button class="icon" id="hsBtn" data-i18n-aria="search.aria" aria-label="Search">🔍</button>
     <button class="lang" id="langBtn" data-i18n-aria="lang" aria-label="Switch language"><span data-l="en">EN</span><span data-l="bn">বাং</span></button>
     <button class="icon theme" id="themeBtn" data-i18n-aria="theme" aria-label="Switch light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+    <button class="icon login-btn" id="loginBtn" type="button" aria-label="Login"><span class="lg-i" aria-hidden="true">👤</span><span class="lg-l" id="loginLbl">Login</span></button>
     <button class="icon cart-btn" id="cartBtn" data-i18n-aria="cart" aria-label="Cart">🛍<b id="cartCount">0</b></button>
     <button class="icon burger" id="burger" data-i18n-aria="menu" aria-label="Menu">☰</button>
   </div>
@@ -207,7 +209,7 @@
     <h3 data-i18n="co.title">Checkout</h3>
     <input name="name" data-i18n-ph="co.name" placeholder="Full name" required>
     <input name="email" type="email" data-i18n-ph="co.email" placeholder="Email" required>
-    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" data-i18n-ph="co.phone" placeholder="Phone number" required>
+    <input name="phone" type="tel" inputmode="numeric" autocomplete="tel" data-i18n-ph="co.phone" placeholder="Phone number" required>
     <textarea name="address" data-i18n-ph="co.addr" placeholder="Delivery address" rows="3" required></textarea>
     <p class="hint" data-i18n="co.hint">Demo checkout — the order is saved, no payment is taken.</p>
     <button class="btn primary wide" data-i18n="co.place">Place order</button>
@@ -215,6 +217,40 @@
   </form>
 </div>
 
+<!-- Demo login: mobile number -> OTP -> home (no SMS, nothing verified) -->
+<div class="modal" id="loginModal" hidden>
+  <div class="crop-box login-box" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <button type="button" class="close" data-close>✕</button>
+    <div class="lg-step" id="lgPhone">
+      <div class="lg-ico">👤</div>
+      <h3 id="lgTitle" data-i18n="login.title">Login to VESTIA</h3>
+      <p class="lg-sub" data-i18n="login.sub">Enter your mobile number to continue.</p>
+      <form id="lgPhoneForm" novalidate>
+        <input id="lgNum" type="tel" inputmode="tel" autocomplete="tel" maxlength="11" data-i18n-ph="login.ph" placeholder="01XXXXXXXXX" aria-label="Mobile number">
+        <p class="err" id="lgErr1" role="alert"></p>
+        <button class="btn primary wide" data-i18n="login.send">Send OTP</button>
+      </form>
+    </div>
+    <div class="lg-step" id="lgOtp" hidden>
+      <div class="lg-ico">🔐</div>
+      <h3 data-i18n="login.otpT">Enter OTP</h3>
+      <p class="lg-sub" id="lgSent"></p>
+      <form id="lgOtpForm" novalidate>
+        <div class="otp" id="lgBoxes"><input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="OTP digit 1"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 2"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 3"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 4"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 5"><input inputmode="numeric" maxlength="1" aria-label="OTP digit 6"></div>
+        <p class="err" id="lgErr2" role="alert"></p>
+        <button class="btn primary wide" id="lgVerify" data-i18n="login.verify">Verify &amp; continue</button>
+      </form>
+      <div class="lg-links"><button type="button" class="linkbtn" id="lgChange" data-i18n="login.change">Change number</button><button type="button" class="linkbtn" id="lgResend" disabled></button></div>
+    </div>
+    <div class="lg-step" id="lgAcct" hidden>
+      <div class="lg-ico">✅</div>
+      <h3 id="lgWho"></h3>
+      <p class="hint" data-i18n="login.demoAcct">Demo account: stored only in this browser.</p>
+      <a class="btn primary wide" id="lgOrders" href="/orders" data-i18n="login.orders">My orders</a>
+      <button type="button" class="btn ghost wide" id="lgOut" data-i18n="login.out">Log out</button>
+    </div>
+  </div>
+</div>
 <button class="to-top" id="toTop" data-i18n-aria="top" aria-label="Back to top">↑</button>
 <div class="toast" id="toast"></div>
 <script src="assets/js/i18n.js"></script>
@@ -222,5 +258,6 @@
 <script src="assets/js/zoom.js"></script>
 <script src="assets/js/looks.js"></script>
 <script src="assets/js/extras.js"></script>
+<script src="assets/js/login.js"></script>
 </body>
 </html>

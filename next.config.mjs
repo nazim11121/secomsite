@@ -14,5 +14,5 @@ export default {
   async rewrites() {
     return { beforeFiles: [{ source: '/index.html', destination: '/' }, { source: '/admin/', destination: '/admin' }], afterFiles: [], fallback: [] };
   },
-  outputFileTracingIncludes: { '/api': runtimeFiles, '/p/[id]': runtimeFiles, '/track': runtimeFiles, '/[gender]': runtimeFiles, '/[gender]/[type]': runtimeFiles, '/sitemap.xml': runtimeFiles, '/': runtimeFiles, '/studio.html': runtimeFiles, '/admin': runtimeFiles, '/bn': runtimeFiles, '/about': runtimeFiles, '/bn/about': runtimeFiles, '/bn/[gender]': runtimeFiles, '/bn/[gender]/[type]': runtimeFiles, '/bn/p/[id]': runtimeFiles }
+  outputFileTracingIncludes: { '/api': runtimeFiles, '/p/[id]': runtimeFiles, '/track': runtimeFiles, '/[gender]': runtimeFiles, '/[gender]/[type]': runtimeFiles, '/sitemap.xml': runtimeFiles, '/': runtimeFiles, '/studio.html': runtimeFiles, '/admin': runtimeFiles, '/bn': runtimeFiles, '/about': runtimeFiles, '/bn/about': runtimeFiles, '/orders': runtimeFiles, '/bn/orders': runtimeFiles, '/bn/[gender]': runtimeFiles, '/bn/[gender]/[type]': runtimeFiles, '/bn/p/[id]': runtimeFiles }
 };
