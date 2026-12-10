@@ -6,5 +6,5 @@ export default {
   async rewrites() {
     return { beforeFiles: [{ source: '/index.html', destination: '/' }, { source: '/admin/', destination: '/admin' }], afterFiles: [], fallback: [] };
   },
-  outputFileTracingIncludes: { '/api': runtimeFiles, '/p/[id]': runtimeFiles, '/track': runtimeFiles, '/sitemap.xml': runtimeFiles, '/': runtimeFiles, '/studio.html': runtimeFiles, '/admin': runtimeFiles }
+  outputFileTracingIncludes: { '/api': runtimeFiles, '/p/[id]': runtimeFiles, '/track': runtimeFiles, '/[gender]': runtimeFiles, '/[gender]/[type]': runtimeFiles, '/sitemap.xml': runtimeFiles, '/': runtimeFiles, '/studio.html': runtimeFiles, '/admin': runtimeFiles }
 };

@@ -234,4 +234,5 @@ async function vton(req, send, d, ip) {
   } catch (e) { return send(e.code || 504, { error: e.message }); }
 }
 
-module.exports = { handle, products, PUB };
+const types = () => db().prepare('SELECT key,en,bn FROM types ORDER BY sort,key').all();
+module.exports = { handle, products, types, PUB };

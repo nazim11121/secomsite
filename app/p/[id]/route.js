@@ -27,6 +27,8 @@ export async function GET(request, { params }) {
   const gender = GENDER[p.gender] || cap(p.gender), kind = cap(p.type);
   const title = p.name + ' — ' + gender + ' ' + kind + ' | VESTIA';
   const desc = 'Buy ' + p.name + ' (' + gender + ' ' + kind + ') for $' + Math.round(p.price) + '. Try it on with your own photo before you buy.';
+  const crumbs = [{ n: 'Home', u: origin + '/' }, { n: gender, u: origin + '/' + p.gender }, { n: kind, u: origin + '/' + p.gender + '/' + p.type }, { n: p.name, u: url }];
+  const bc = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) };
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: img ? [img] : undefined, category: gender + ' ' + kind, description: desc, offers: { '@type': 'Offer', url, price: p.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock' } };
   if (p.rc > 0) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.ra, reviewCount: p.rc };
   const wa = String(process.env.WHATSAPP_NUMBER || '').replace(/[^0-9]/g, '');
@@ -40,10 +42,12 @@ export async function GET(request, { params }) {
 <link rel="stylesheet" href="/assets/css/style.css">
 <script>(function(){var d=document.documentElement,t=localStorage.getItem('theme');d.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');})();</script>
 <style>${CSS}</style>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\u003c')}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">${JSON.stringify([ld, bc]).replace(/</g, '\u003c')}</script>
 </head><body>
-<header class="nav"><a class="logo" href="/">VEST<span>IA</span></a><nav class="links"><a href="/#shop">Shop</a><a href="/studio.html">Try-on Studio</a><a href="/track">Track order</a></nav></header>
+<header class="nav"><a class="logo" href="/">VEST<span>IA</span></a><nav class="links"><a href="/women">Women</a><a href="/men">Men</a><a href="/kids">Kids</a><a href="/studio.html">Try-on Studio</a><a href="/track">Track order</a></nav></header>
 <main class="pp">
+  <nav class="crumbs" aria-label="Breadcrumb" style="grid-column:1/-1;font-size:.85rem;color:var(--mut)"><a href="/">Home</a> › <a href="/${p.gender}">${esc(gender)}</a> › <a href="/${p.gender}/${esc(p.type)}">${esc(kind)}</a> › ${esc(p.name)}</nav>
   <div class="pic">${img ? '<img src="/' + esc(p.img) + '" alt="' + esc(p.name) + '">' : ''}</div>
   <div>
     <p class="eyebrow">${esc(gender)} · ${esc(kind)}</p>

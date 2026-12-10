@@ -9,6 +9,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const card = (p) => '<article class="card"><div class="thumb">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') +
   '</div><div class="meta"><div><h3><a href="/p/' + p.id + '">' + esc(p.name) + '</a></h3></div><b>$' + Math.round(p.price) + '</b></div></article>';
 
+const GN = { women: 'Women', men: 'Men', kids: 'Kids' };
+function deptLinks(products) {
+  let types = []; try { types = lib().types(); } catch (e) { return ''; }
+  return Object.keys(GN).map((g) => {
+    const inG = products.filter((p) => p.gender === g); if (!inG.length) return '';
+    return '<div><a class="d" href="/' + g + '">' + GN[g] + '</a>' + types.filter((t) => inG.some((p) => p.type === t.key)).map((t) => '<a href="/' + g + '/' + t.key + '">' + esc(t.en) + '</a>').join('') + '</div>';
+  }).join('');
+}
+
 export function GET(request) {
   let html = readView('index.html'), products = [];
   try { products = lib().products(); } catch (e) { /* page still works: app.js loads products from /api */ }
@@ -16,6 +25,7 @@ export function GET(request) {
   html = html
     .replace('<div class="grid" id="grid"></div>', () => '<div class="grid" id="grid">' + products.map(card).join('') + '</div>')
     .replace('<div class="grid" id="featGrid"></div>', () => '<div class="grid" id="featGrid">' + products.filter((p) => p.featured).slice(0, 8).map(card).join('') + '</div>')
+    .replace('<nav class="seo-links" id="seoLinks" aria-label="Departments"></nav>', () => '<nav class="seo-links" id="seoLinks" aria-label="Departments">' + deptLinks(products) + '</nav>')
     .replace('</head>', () => '<link rel="canonical" href="' + origin + '/">\n<meta property="og:type" content="website">\n<meta property="og:title" content="VESTIA — Fashion for men, women &amp; kids">\n</head>');
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, image: origin + '/' + p.img, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'USD' } } })) };
   html = html.replace('</body>', () => '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\u003c') + '</script>\n</body>');
